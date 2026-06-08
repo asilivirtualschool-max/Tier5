@@ -1,0 +1,2486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClassMap</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0f1117;--surface:#1a1d27;--surface2:#22263a;
+  --border:rgba(255,255,255,.09);--text:#eef0f8;
+  --muted:rgba(238,240,248,.45);--accent:#6c63ff;
+  --accent2:#ff6b6b;--go:#3ecf8e;--warn:#f5a623;--blue:#4dabf7;--purple:#c084fc;
+  --shadow:0 8px 32px rgba(0,0,0,.55);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse 80% 60% at 20% 10%,rgba(108,99,255,.12),transparent 60%),radial-gradient(ellipse 60% 50% at 80% 80%,rgba(62,207,142,.08),transparent 55%);pointer-events:none}
+.hide{display:none!important}
+
+/* TOPBAR */
+.topbar{position:relative;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:14px 24px;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--border);background:rgba(15,17,23,.85);backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-icon{width:38px;height:38px;border-radius:10px;background:var(--accent);display:grid;place-items:center;font-family:'Bebas Neue';font-size:22px;color:#fff;box-shadow:0 4px 14px rgba(108,99,255,.5)}
+.brand-name{font-family:'Bebas Neue';font-size:24px;letter-spacing:2px}
+.brand-name em{color:var(--accent);font-style:normal}
+.bar-right{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+/* BUTTONS */
+.btn{font-family:'DM Sans';font-weight:600;border:none;cursor:pointer;border-radius:10px;padding:10px 18px;font-size:14px;transition:all .15s;display:inline-flex;align-items:center;gap:6px}
+.btn-accent{background:var(--accent);color:#fff;box-shadow:0 4px 16px rgba(108,99,255,.35)}
+.btn-accent:hover{background:#7c74ff;transform:translateY(-1px)}
+.btn-go{background:var(--go);color:#0a2a1c;box-shadow:0 4px 16px rgba(62,207,142,.3)}
+.btn-go:hover{background:#4de0a0}
+.btn-danger{background:var(--accent2);color:#fff;box-shadow:0 4px 14px rgba(255,107,107,.3)}
+.btn-ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.btn-ghost:hover{background:#2c3150}
+.btn-purple{background:var(--purple);color:#fff;box-shadow:0 4px 14px rgba(192,132,252,.3)}
+.btn-purple:hover{background:#d09aff}
+.btn-sm{padding:7px 13px;font-size:12px;border-radius:8px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn:active{transform:scale(.97)}
+.btn-card{background:rgba(77,171,247,.15);color:var(--blue);border:1px solid rgba(77,171,247,.25)}
+.btn-card:hover{background:rgba(77,171,247,.25)}
+
+/* LOGIN */
+#view-login{position:relative;z-index:5;display:flex;align-items:flex-start;justify-content:center;min-height:calc(100vh - 67px);padding:60px 16px}
+.login-card{background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:40px 36px;width:100%;max-width:440px;box-shadow:var(--shadow)}
+.login-card h1{font-family:'Bebas Neue';font-size:52px;letter-spacing:3px;line-height:1;margin-bottom:6px}
+.login-card h1 span{color:var(--accent)}
+.login-sub{color:var(--muted);font-size:14px;margin-bottom:28px}
+.seg{display:flex;gap:4px;background:var(--surface2);padding:4px;border-radius:12px;margin-bottom:22px}
+.seg button{flex:1;border:none;background:transparent;padding:10px;border-radius:9px;cursor:pointer;font-family:'DM Sans';font-weight:600;font-size:13px;color:var(--muted);transition:all .2s}
+.seg button.on{background:var(--accent);color:#fff;box-shadow:0 3px 12px rgba(108,99,255,.4)}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px;letter-spacing:.5px}
+.field input,.field textarea{width:100%;padding:14px 16px;background:var(--surface2);border:1.5px solid var(--border);border-radius:12px;color:var(--text);font-family:'DM Mono';font-size:15px;outline:none;transition:border-color .2s}
+.field input:focus,.field textarea:focus{border-color:var(--accent)}
+.field input::placeholder,.field textarea::placeholder{color:rgba(238,240,248,.25)}
+.field textarea{resize:vertical;min-height:80px;font-size:13px;line-height:1.5}
+.code-input{text-transform:uppercase;letter-spacing:3px;font-size:20px!important;text-align:center}
+.login-err{color:var(--accent2);font-size:13px;margin-bottom:12px;font-weight:600;min-height:20px}
+.login-row{display:flex;gap:10px}
+.login-row .field{flex:1}
+.login-hint{font-size:11px;color:var(--muted);margin:-6px 0 14px;line-height:1.4}
+
+/* ─── PLA (Pre-Learning Assessment) student view ─── */
+#view-pla{position:relative;z-index:5;display:flex;align-items:flex-start;justify-content:center;min-height:calc(100vh - 67px);padding:48px 16px}
+.pla-card{background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:34px 32px;width:100%;max-width:560px;box-shadow:var(--shadow)}
+.pla-card h1{font-family:'Bebas Neue';font-size:40px;letter-spacing:2px;line-height:1;margin-bottom:4px}
+.pla-card h1 span{color:var(--accent)}
+.pla-obj{background:var(--surface2);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.5;color:var(--text);margin:14px 0 8px}
+.pla-obj b{display:block;font-size:10px;letter-spacing:1px;color:var(--muted);margin-bottom:4px}
+.pla-progress{font-size:12px;color:var(--muted);margin-bottom:18px;font-weight:600}
+.pla-q{font-size:16px;font-weight:600;line-height:1.45;margin-bottom:18px}
+.pla-opts{display:flex;flex-direction:column;gap:10px}
+.pla-opt{display:flex;gap:11px;align-items:flex-start;text-align:left;background:var(--surface2);border:1.5px solid var(--border);border-radius:12px;padding:13px 15px;cursor:pointer;font-family:'DM Sans';font-size:14px;color:var(--text);transition:border-color .15s,background .15s}
+.pla-opt:hover{border-color:var(--accent)}
+.pla-opt.sel{border-color:var(--accent);background:rgba(108,99,255,.12)}
+.pla-opt .letter{flex:none;width:24px;height:24px;border-radius:7px;background:var(--surface);border:1px solid var(--border);display:grid;place-items:center;font-weight:700;font-size:12px;color:var(--muted)}
+.pla-opt.sel .letter{background:var(--accent);color:#fff;border-color:var(--accent)}
+.pla-nav{display:flex;gap:10px;margin-top:22px}
+.pla-loading{text-align:center;padding:40px 0;color:var(--muted)}
+.pla-spin{width:34px;height:34px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;margin:0 auto 16px;animation:plaspin 1s linear infinite}
+@keyframes plaspin{to{transform:rotate(360deg)}}
+.pla-done-emoji{font-size:54px;text-align:center;margin-bottom:8px}
+
+/* teacher: objective set-up modal reuses .modal styles. */
+.obj-status{font-size:12px;font-weight:600;min-height:18px;margin-top:8px}
+.obj-preview{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px;margin-top:12px;max-height:230px;overflow:auto;font-size:12px;line-height:1.5}
+.obj-preview .opq{font-weight:700;margin:10px 0 4px}
+.obj-preview .opo{color:var(--muted);padding-left:14px}
+.obj-preview .opo.correct{color:var(--go);font-weight:600}
+.obj-manual code,.modal-box code{background:var(--surface2);padding:1px 5px;border-radius:5px;font-size:11px}
+
+/* grouping mode pills in teacher panel */
+.grp-mode{display:flex;gap:4px;background:var(--surface2);padding:3px;border-radius:9px}
+.grp-mode button{border:none;background:transparent;padding:6px 10px;border-radius:7px;cursor:pointer;font-family:'DM Sans';font-weight:600;font-size:11px;color:var(--muted)}
+.grp-mode button.on{background:var(--accent);color:#fff}
+
+/* ─── Pre-Learning dashboard panel ─── */
+.pl-panel{margin-top:14px}
+.pl-objbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--surface2);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:12px;padding:13px 16px;margin-bottom:14px}
+.pl-objbar .pl-obj-txt{font-size:13px;line-height:1.45;flex:1;min-width:200px}
+.pl-objbar .pl-obj-txt b{display:block;font-size:10px;letter-spacing:1px;color:var(--muted);margin-bottom:3px}
+.pl-empty{color:var(--muted);font-size:13px;padding:24px;text-align:center}
+.pl-grid{display:grid;grid-template-columns:1fr 1.1fr;gap:16px}
+@media(max-width:840px){.pl-grid{grid-template-columns:1fr}}
+.pl-sub{font-size:11px;font-weight:700;letter-spacing:1px;color:var(--muted);margin-bottom:8px;text-transform:uppercase}
+.pl-srow{display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;margin-bottom:7px}
+.pl-srow .pl-name{font-weight:600;font-size:13px;flex:1}
+.pl-badge{font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;white-space:nowrap}
+.pl-score{font-family:'DM Mono';font-weight:700;font-size:13px;min-width:46px;text-align:right}
+.b-cat{background:rgba(77,171,247,.16);color:var(--blue)}
+.b-ngrt{background:rgba(192,132,252,.16);color:var(--purple)}
+.b-pla-hi{background:rgba(62,207,142,.16);color:var(--go)}
+.b-pla-mid{background:rgba(255,193,77,.16);color:#ffc14d}
+.b-pla-lo{background:rgba(255,107,107,.16);color:var(--accent2)}
+.b-na{background:var(--surface);color:var(--muted)}
+
+/* recommended groups (drag/drop) */
+.grp-cols{display:flex;flex-direction:column;gap:12px}
+.grp-box{background:var(--surface2);border:1px dashed var(--border);border-radius:12px;padding:11px 12px;transition:border-color .15s,background .15s}
+.grp-box.dragover{border-color:var(--accent);border-style:solid;background:rgba(108,99,255,.08)}
+.grp-box .grp-h{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;margin-bottom:8px}
+.grp-h .grp-tag{font-size:10px;font-weight:700;color:var(--muted);letter-spacing:.5px}
+.grp-chips{display:flex;flex-wrap:wrap;gap:6px;min-height:30px}
+.grp-chip{display:flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:600;cursor:grab;user-select:none}
+.grp-chip:active{cursor:grabbing}
+.grp-chip.dragging{opacity:.4}
+.grp-chip .gc-score{font-family:'DM Mono';font-size:10px;color:var(--muted)}
+.grp-empty-chip{font-size:11px;color:var(--muted);font-style:italic;padding:5px 2px}
+.pl-regen{margin-top:10px}
+/* group editor */
+.grp-h-edit{display:flex;align-items:center;gap:6px;flex:1;min-width:0}
+.grp-num{font-family:'Bebas Neue';font-size:20px;letter-spacing:1px;color:var(--accent);flex:none}
+.grp-name-in{flex:1;min-width:60px;background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:4px 8px;font-family:'DM Sans';font-weight:700;font-size:13px;color:var(--text)}
+.grp-name-in:focus{border-color:var(--accent);outline:none}
+.grp-del{flex:none;background:transparent;border:none;color:var(--muted);cursor:pointer;font-size:14px;padding:2px 4px;border-radius:6px}
+.grp-del:hover{color:var(--accent2);background:rgba(255,107,107,.12)}
+.grp-station{display:flex;align-items:center;gap:6px;margin:8px 0;font-size:11px;color:var(--muted)}
+.grp-station select{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:5px 8px;font-family:'DM Sans';font-size:12px;color:var(--text)}
+.grp-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.grp-meta{font-size:11px;color:var(--muted);margin-top:6px}
+.grp-meta b{color:var(--text)}
+/* outcomes */
+.pl-outcomes{margin-top:18px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+.pl-outcomes h4{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.pl-outcome{display:flex;gap:10px;margin-bottom:9px;font-size:12.5px;line-height:1.45}
+.pl-outcome .oc-tag{flex:none;font-weight:700;color:var(--accent)}
+.pl-outcome:last-child{margin-bottom:0}
+.grp-links{display:flex;flex-direction:column;gap:5px;margin-top:8px}
+.grp-links .station-doc-link{font-size:12px}
+
+/* MAP */
+#view-map{position:relative;z-index:5}
+.maphead{padding:18px 24px 12px;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:10px}
+.maphead h2{font-family:'Bebas Neue';font-size:34px;letter-spacing:2px}
+.maphead .sub{color:var(--muted);font-size:13px;margin-top:2px}
+.code-badge{font-family:'DM Mono';font-size:12px;font-weight:500;background:rgba(108,99,255,.15);border:1px solid rgba(108,99,255,.3);color:var(--accent);border-radius:8px;padding:5px 12px;letter-spacing:2px}
+
+/* TEACHER PANEL */
+.teacher-panel{margin:0 20px 16px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px 18px;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.t-grp{display:flex;align-items:center;gap:8px}
+.t-grp label{font-size:12px;color:var(--muted);font-weight:600}
+.t-grp input[type=number]{width:58px;padding:7px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Mono';font-size:14px;text-align:center;outline:none}
+.t-grp input[type=number]:focus{border-color:var(--accent)}
+.t-divider{width:1px;height:28px;background:var(--border);flex-shrink:0}
+.theme-swatches{display:flex;gap:6px}
+.swatch{width:26px;height:26px;border-radius:7px;cursor:pointer;border:2px solid transparent;transition:all .2s}
+.swatch.on,.swatch:hover{border-color:#fff;transform:scale(1.15)}
+
+/* BANNERS */
+.banners{padding:0 20px;display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
+.banner{border-radius:12px;padding:11px 16px;font-weight:600;font-size:13px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.banner-help{background:rgba(255,107,107,.15);border:1px solid rgba(255,107,107,.3);color:#ff9a9a}
+.banner-card{background:rgba(77,171,247,.1);border:1px solid rgba(77,171,247,.25);color:var(--blue)}
+.banner-chat{background:rgba(62,207,142,.1);border:1px solid rgba(62,207,142,.25);color:var(--go)}
+.banner-chat a{color:var(--go);font-weight:700;text-decoration:none}
+.banner-chat a:hover{text-decoration:underline}
+/* NEW STATION INVITE — shown to students */
+.banner-invite{background:rgba(192,132,252,.15);border:1px solid rgba(192,132,252,.4);color:var(--purple);animation:invitePulse 2s infinite}
+@keyframes invitePulse{0%,100%{box-shadow:none}50%{box-shadow:0 0 0 4px rgba(192,132,252,.12)}}
+
+/* LEGEND */
+.legend{display:flex;gap:16px;flex-wrap:wrap;padding:0 24px 14px;font-size:12px;color:var(--muted)}
+.waiting-area{margin:0 20px 14px;border-radius:16px;border:1.5px solid var(--warn);background:rgba(255,193,77,.07);padding:12px 16px}
+.waiting-area .wa-head{display:flex;align-items:baseline;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.waiting-area .wa-title{font-family:'Bebas Neue';font-size:20px;letter-spacing:1.5px;color:var(--warn)}
+.waiting-area .wa-sub{font-size:12px;color:var(--muted)}
+.waiting-area .wa-chips{display:flex;flex-wrap:wrap;gap:8px}
+.wa-chip{display:flex;align-items:center;gap:7px;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:6px 13px;font-size:13px;font-weight:600}
+.wa-chip.clickable{cursor:pointer}
+.wa-chip.clickable:hover{border-color:var(--accent)}
+.wa-chip .wa-dot{width:8px;height:8px;border-radius:50%;background:var(--warn);flex:none}
+.wa-empty{font-size:12px;color:var(--muted);font-style:italic}
+.legend span{display:flex;align-items:center;gap:5px}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.dot-open{background:rgba(238,240,248,.25)}.dot-busy{background:var(--warn)}
+.dot-done{background:var(--go)}.dot-help{background:var(--accent2)}.dot-card{background:var(--blue)}
+
+/* FLOOR */
+/* ── JOURNEY FLOOR ── routes flow left→right with connector arrows ── */
+.floor{position:relative;margin:0 20px 24px;border-radius:20px;border:1.5px dashed rgba(255,255,255,.1);background:rgba(255,255,255,.02);padding:34px 20px 22px;display:flex;flex-wrap:wrap;align-items:stretch;gap:22px 0;overflow-x:auto}
+@media(max-width:560px){.floor{padding:30px 14px 16px;gap:16px 0}}
+.flow-step{display:flex;align-items:center;flex:0 0 auto}
+.station.flow-card{width:190px;margin-top:6px}
+@media(max-width:560px){.station.flow-card{width:160px}}
+.flow-arrow{flex:0 0 auto;width:48px;display:grid;place-items:center;color:var(--muted);font-size:26px;font-weight:700;opacity:.45;align-self:center}
+.flow-arrow.fa-open{color:var(--go);opacity:1;text-shadow:0 0 8px rgba(62,207,142,.5)}
+.flow-arrow.fa-done{color:var(--go);opacity:.55}
+@media(max-width:560px){.flow-arrow{width:30px;font-size:20px}}
+/* route number badge sitting on the card's top edge */
+.flow-num{position:absolute;top:-13px;left:14px;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-family:'Bebas Neue';font-size:18px;color:#0f1117;font-weight:800;box-shadow:0 3px 10px rgba(0,0,0,.4);z-index:3}
+.tier-ready .flow-num{background:var(--blue)}
+.tier-steady .flow-num{background:var(--warn)}
+.tier-go .flow-num{background:var(--go)}
+.is-bonus .flow-num{background:var(--purple)}
+
+.floor>.station{z-index:2}
+.map-badge{font-size:13px;font-weight:700;color:var(--go);background:rgba(62,207,142,.12);border:1px solid rgba(62,207,142,.3);border-radius:8px;padding:6px 12px}
+/* tier badge on each route card — Ready / Steady / Go */
+.station-zone{font-size:10px;font-weight:800;letter-spacing:.4px;border-radius:999px;padding:2px 9px;display:inline-block;margin-bottom:6px}
+.tier-ready .station-zone{color:var(--blue);background:rgba(77,171,247,.14);border:1px solid rgba(77,171,247,.3)}
+.tier-steady .station-zone{color:var(--warn);background:rgba(245,166,35,.14);border:1px solid rgba(245,166,35,.3)}
+.tier-go .station-zone{color:var(--go);background:rgba(62,207,142,.14);border:1px solid rgba(62,207,142,.3)}
+.station.is-bonus .station-zone{color:var(--purple)!important;background:rgba(192,132,252,.14)!important;border-color:rgba(192,132,252,.3)!important}
+/* tier accent on the card top border (overridden by help/card/locked states) */
+.tier-ready{border-top-color:var(--blue)}
+.tier-steady{border-top-color:var(--warn)}
+.tier-go{border-top-color:var(--go)}
+body.docked .floor{padding-bottom:250px}
+body.station-min .floor{padding-bottom:90px}
+
+/* STATIONS */
+.station{position:relative;width:auto;background:var(--surface);border:1px solid var(--border);border-top:5px solid rgba(255,255,255,.15);border-radius:16px;padding:14px 14px 12px;box-shadow:0 6px 20px rgba(0,0,0,.4);cursor:pointer;transition:transform .15s,box-shadow .15s;user-select:none}
+.station:hover{transform:translateY(-4px) scale(1.02);box-shadow:0 12px 32px rgba(0,0,0,.5)}
+.station.has-help{border-top-color:var(--accent2)!important;box-shadow:0 0 0 2px rgba(255,107,107,.3),0 8px 24px rgba(0,0,0,.4);animation:pulseHelp 1.4s infinite}
+.station.has-card{border-top-color:var(--blue)!important;box-shadow:0 0 0 2px rgba(77,171,247,.25),0 8px 24px rgba(0,0,0,.4)}
+.station.is-final{border-top-color:var(--go)!important;background:linear-gradient(160deg,rgba(62,207,142,.07),var(--surface))}
+.station.is-bonus{border-top-color:var(--purple)!important;background:linear-gradient(160deg,rgba(192,132,252,.07),var(--surface));animation:bonusGlow 2.5s infinite}
+@keyframes pulseHelp{0%,100%{box-shadow:0 0 0 2px rgba(255,107,107,.3),0 8px 24px rgba(0,0,0,.4)}50%{box-shadow:0 0 0 8px rgba(255,107,107,.08),0 8px 24px rgba(0,0,0,.4)}}
+@keyframes bonusGlow{0%,100%{box-shadow:0 0 0 2px rgba(192,132,252,.2),0 6px 20px rgba(0,0,0,.4)}50%{box-shadow:0 0 0 6px rgba(192,132,252,.08),0 6px 20px rgba(0,0,0,.4)}}
+@keyframes chipFlash{50%{opacity:.4}}
+.station-kicker{font-size:10px;font-weight:700;color:var(--muted);letter-spacing:1px;margin-bottom:3px}
+.station-label{font-family:'DM Sans';font-weight:700;font-size:15px;line-height:1.2;margin-bottom:4px}
+.station.is-final .station-label{color:var(--go)}
+.station.is-bonus .station-label{color:var(--purple)}
+.station-task-preview{font-size:10px;color:var(--muted);line-height:1.4;margin-bottom:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.station-occ{display:flex;flex-wrap:wrap;gap:4px;min-height:22px}
+.station-cnt{position:absolute;top:-9px;right:-9px;background:var(--accent);color:#fff;font-size:10px;font-weight:700;border-radius:999px;padding:2px 7px;box-shadow:0 2px 8px rgba(108,99,255,.5)}
+.station-del{position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:6px;background:rgba(255,107,107,.15);border:none;cursor:pointer;display:grid;place-items:center;font-size:10px;color:var(--accent2);opacity:0;transition:opacity .2s}
+.station:hover .station-del{opacity:1}
+/* close / reopen toggle on bonus routes (sits left of the delete ✕) */
+.station-close{position:absolute;top:6px;right:30px;width:20px;height:20px;border-radius:6px;background:rgba(245,166,35,.18);border:none;cursor:pointer;display:grid;place-items:center;font-size:11px;color:var(--warn);opacity:0;transition:opacity .2s}
+.station:hover .station-close{opacity:1}
+.station.is-closed{opacity:.55;filter:grayscale(.35)}
+.station.is-closed:hover{transform:none}
+.station-closed-badge{font-size:9px;font-weight:800;letter-spacing:.5px;color:var(--warn);background:rgba(245,166,35,.16);border:1px solid rgba(245,166,35,.35);border-radius:999px;padding:2px 8px;display:inline-block;margin-bottom:5px}
+.station-edit{position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:6px;background:rgba(108,99,255,.18);border:none;cursor:pointer;display:grid;place-items:center;font-size:11px;color:var(--accent);opacity:0;transition:opacity .2s}
+.station:hover .station-edit{opacity:1}
+
+/* ── LOCKED STATION ── */
+.station.is-locked{opacity:.5;cursor:not-allowed;filter:grayscale(.4)}
+.station.is-locked:hover{transform:none;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.station-lock{position:absolute;top:8px;left:10px;font-size:13px;opacity:.7}
+.station.is-unlocked-next{border-top-color:var(--go)!important;box-shadow:0 0 0 2px rgba(62,207,142,.35),0 8px 24px rgba(0,0,0,.4);animation:pulseNext 1.6s infinite}
+@keyframes pulseNext{0%,100%{box-shadow:0 0 0 2px rgba(62,207,142,.35),0 8px 24px rgba(0,0,0,.4)}50%{box-shadow:0 0 0 8px rgba(62,207,142,.1),0 8px 24px rgba(0,0,0,.4)}}
+
+/* ── STATION DOCUMENT LINKS ── */
+.station-docs{display:flex;flex-direction:column;gap:3px;margin:2px 0 6px}
+.station-doc-link{font-size:10px;color:var(--blue);text-decoration:none;display:flex;align-items:center;gap:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.station-doc-link:hover{text-decoration:underline}
+.dock-docs{background:rgba(77,171,247,.08);border:1px solid rgba(77,171,247,.22);border-radius:10px;padding:10px 14px;margin-bottom:10px}
+.dock-docs .dd-label{font-size:10px;font-weight:700;color:var(--blue);letter-spacing:1px;margin-bottom:6px}
+.dock-docs a{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--blue);text-decoration:none;padding:5px 0;border-bottom:1px solid rgba(77,171,247,.1)}
+.dock-docs a:last-child{border-bottom:none}
+.dock-docs a:hover{text-decoration:underline}
+body.station-min .dock-docs{display:none}
+/* doc editor rows in modal/prompt */
+.doc-rows{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.doc-row{display:flex;gap:6px}
+.doc-row input{flex:1;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:13px;font-family:'DM Sans';outline:none}
+.doc-row input:focus{border-color:var(--accent)}
+.doc-row .doc-del{background:rgba(255,107,107,.15);color:var(--accent2);border:none;border-radius:8px;padding:0 12px;cursor:pointer;font-size:14px}
+.doc-add-btn{align-self:flex-start;margin-top:4px}
+.seq-toggle{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text);cursor:pointer}
+.seq-toggle input{width:16px;height:16px;accent-color:var(--accent);cursor:pointer}
+
+/* TOAST */
+#cmToast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--surface);color:var(--text);border:1px solid var(--border);border-left:4px solid var(--go);border-radius:12px;padding:12px 20px;font-size:14px;font-weight:600;box-shadow:0 12px 40px rgba(0,0,0,.55);z-index:200;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;max-width:90vw;text-align:center}
+#cmToast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* CHIPS */
+.chip{font-size:10px;font-weight:700;padding:3px 7px;border-radius:999px;background:rgba(255,255,255,.08);white-space:nowrap}
+.chip-busy{background:rgba(245,166,35,.18);color:var(--warn)}
+.chip-done{background:rgba(62,207,142,.18);color:var(--go)}
+.chip-help{background:rgba(255,107,107,.2);color:var(--accent2);animation:chipFlash 1s infinite}
+.chip-card{background:rgba(77,171,247,.18);color:var(--blue)}
+.chip-me{outline:2px solid var(--accent);outline-offset:1px}
+.chip-clickable{cursor:pointer}
+.chip-clickable:hover{outline:2px solid var(--accent)}
+
+/* DOCK */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;justify-content:center;padding:10px 12px;pointer-events:none}
+.dock-sheet{background:var(--surface);border:1px solid var(--border);border-top:4px solid var(--accent);border-radius:18px 18px 14px 14px;width:100%;max-width:680px;padding:16px 20px 18px;box-shadow:0 -8px 40px rgba(0,0,0,.6);pointer-events:auto;backdrop-filter:blur(10px)}
+.dock-head{display:flex;align-items:flex-start;gap:14px;margin-bottom:12px}
+.dock-num{font-family:'Bebas Neue';font-size:48px;line-height:1;color:var(--accent)}
+.dock-info{flex:1}
+.dock-info h3{font-family:'DM Sans';font-weight:700;font-size:20px}
+.dock-who{font-size:12px;color:var(--muted);font-weight:600;margin-top:2px}
+.dock-banner{margin-top:7px;padding:8px 12px;border-radius:9px;font-size:12px;font-weight:600}
+.dock-banner.busy{background:rgba(245,166,35,.12);color:var(--warn)}
+.dock-banner.help{background:rgba(255,107,107,.12);color:var(--accent2)}
+.dock-banner.done{background:rgba(62,207,142,.12);color:var(--go)}
+.dock-banner.card{background:rgba(77,171,247,.1);color:var(--blue)}
+/* task card in dock */
+.dock-task-card{background:rgba(192,132,252,.1);border:1px solid rgba(192,132,252,.25);border-radius:10px;padding:10px 14px;margin-bottom:10px;font-size:13px;line-height:1.6;color:var(--text)}
+.dock-task-card .dtc-label{font-size:10px;font-weight:700;color:var(--purple);letter-spacing:1px;margin-bottom:4px}
+.dock-body{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:560px){.dock-body{grid-template-columns:1fr}}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.actions .btn{padding:10px 12px;font-size:12px;justify-content:center}
+.full{grid-column:1/-1}
+body.station-min .dock-body{display:none}
+body.station-min .dock-banner{display:none}
+body.station-min .dock-task-card{display:none}
+
+/* CHAT */
+.chatbox{display:flex;flex-direction:column;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:rgba(255,255,255,.03)}
+.chat-title{padding:9px 12px;font-size:11px;font-weight:700;color:var(--muted);border-bottom:1px solid var(--border);background:rgba(255,255,255,.03)}
+.chat-log{flex:1;min-height:110px;max-height:190px;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:6px}
+.chat-log::-webkit-scrollbar{width:4px}
+.chat-log::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:4px}
+.msg{max-width:85%;padding:7px 11px;border-radius:12px;font-size:12px;line-height:1.4;word-break:break-word}
+.msg .mfrom{font-size:10px;font-weight:700;opacity:.6;display:block;margin-bottom:2px}
+.msg.them{align-self:flex-start;background:var(--surface2)}
+.msg.me{align-self:flex-end;background:var(--accent);color:#fff}
+.chat-empty{opacity:.35;font-size:12px;text-align:center;padding:20px 0;align-self:center}
+.chat-input{display:flex;gap:6px;padding:8px;border-top:1px solid var(--border)}
+.chat-input input{flex:1;padding:8px 12px;border-radius:9px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-family:'DM Sans';font-size:13px;outline:none}
+.chat-input input:focus{border-color:var(--accent)}
+
+/* TEACHER CHAT */
+.tchat{position:fixed;right:16px;bottom:16px;width:310px;z-index:60;background:var(--surface);border:1px solid var(--border);border-top:4px solid var(--accent);border-radius:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden}
+.tchat-head{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--border);background:rgba(255,255,255,.04);font-size:14px;font-weight:600}
+.tchat .chat-log{min-height:150px;max-height:240px}
+
+/* ── ADD STATION MODAL ── */
+.modal-overlay{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px)}
+.modal-box{background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:28px 30px;width:100%;max-width:480px;max-height:90vh;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,.7)}
+.modal-box h3{font-family:'Bebas Neue';font-size:28px;letter-spacing:2px;margin-bottom:4px;flex:none}
+.modal-box .modal-sub{font-size:13px;color:var(--muted);margin-bottom:22px;flex:none}
+.modal-scroll{overflow-y:auto;flex:1;min-height:0;margin:0 -8px;padding:0 8px}
+.modal-actions{display:flex;gap:10px;margin-top:18px;padding-top:16px;border-top:1px solid var(--border);flex:none}
+.modal-actions .btn{flex:1;justify-content:center}
+
+/* ── CLARIFICATION BOARD (fullscreen overlay for teacher) ── */
+.board-overlay{position:fixed;inset:0;z-index:90;background:#0d0f19;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px}
+.board-overlay h1{font-family:'Bebas Neue';font-size:48px;letter-spacing:4px;color:var(--accent2);margin-bottom:8px}
+.board-overlay .board-sub{font-size:16px;color:var(--muted);margin-bottom:40px}
+.board-grid{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;max-width:900px;width:100%}
+.board-card{background:var(--surface);border:1px solid rgba(255,107,107,.3);border-left:5px solid var(--accent2);border-radius:16px;padding:20px 24px;min-width:220px;flex:1;max-width:280px}
+.board-card .bc-name{font-family:'Bebas Neue';font-size:26px;letter-spacing:1px;color:var(--accent2)}
+.board-card .bc-station{font-size:12px;color:var(--muted);margin-top:2px;font-weight:600;letter-spacing:.5px}
+.board-close{position:absolute;top:20px;right:24px;font-size:14px}
+.board-empty{font-size:18px;color:var(--muted);text-align:center}
+
+/* ── STUDENT DASHBOARD ── */
+.dash-overlay{position:fixed;inset:0;z-index:90;background:#0d0f19;display:flex;flex-direction:column;padding:24px 28px 28px;overflow-y:auto;gap:16px}
+body.theme-cork .dash-overlay,body.theme-whiteboard .dash-overlay,body.theme-paper .dash-overlay{background:var(--bg)}
+.dash-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.dash-head h1{font-family:'Bebas Neue';font-size:40px;letter-spacing:3px;color:var(--go)}
+.dash-sub{font-size:13px;color:var(--muted);margin-top:2px}
+.dash-close{flex-shrink:0}
+.dash-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 18px}
+.stat-card .stat-num{font-family:'Bebas Neue';font-size:34px;line-height:1}
+.stat-card .stat-lbl{font-size:11px;font-weight:700;letter-spacing:1px;color:var(--muted);margin-top:2px;text-transform:uppercase}
+.stat-card.s-active .stat-num{color:var(--warn)}
+.stat-card.s-done .stat-num{color:var(--go)}
+.stat-card.s-help .stat-num{color:var(--accent2)}
+.stat-card.s-idle .stat-num{color:var(--muted)}
+.dash-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:760px){.dash-cols{grid-template-columns:1fr}}
+.dash-pane{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;min-height:0}
+.dash-pane-title{font-size:12px;font-weight:700;letter-spacing:1px;color:var(--muted);text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.dash-pill{background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:1px 9px;font-size:11px;color:var(--text);font-weight:700}
+.dash-list{display:flex;flex-direction:column;gap:8px;overflow-y:auto;max-height:340px}
+.dash-list::-webkit-scrollbar{width:5px}
+.dash-list::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:4px}
+/* student row */
+.drow{display:flex;align-items:center;gap:10px;background:var(--surface2);border:1px solid var(--border);border-radius:11px;padding:9px 12px}
+.drow-status{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.ds-busy{background:var(--warn)}.ds-done{background:var(--go)}.ds-help{background:var(--accent2)}.ds-idle{background:rgba(238,240,248,.3)}
+.drow-name{font-weight:700;font-size:14px;flex-shrink:0}
+.drow-where{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:5px;flex-wrap:wrap;flex:1}
+.drow-where b{color:var(--text);font-weight:600}
+.drow-trail{font-family:'DM Mono';font-size:10px;color:var(--muted);opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.drow-tag{font-size:9px;font-weight:700;letter-spacing:.5px;padding:2px 6px;border-radius:999px;text-transform:uppercase;flex-shrink:0}
+.tag-busy{background:rgba(245,166,35,.18);color:var(--warn)}
+.tag-done{background:rgba(62,207,142,.18);color:var(--go)}
+.tag-help{background:rgba(255,107,107,.2);color:var(--accent2)}
+.tag-idle{background:rgba(255,255,255,.08);color:var(--muted)}
+.drow-card{font-size:11px}
+/* station row */
+.dst{background:var(--surface2);border:1px solid var(--border);border-radius:11px;padding:9px 12px}
+.dst-bonus{border-color:rgba(192,132,252,.45);background:linear-gradient(160deg,rgba(192,132,252,.12),var(--surface2))}
+.dst-newtag{font-size:8px;font-weight:800;letter-spacing:.6px;background:var(--purple);color:#fff;border-radius:999px;padding:1px 6px;margin-left:6px;vertical-align:middle}
+.dst-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.dst-name{font-weight:700;font-size:14px}
+.dst-count{font-size:11px;color:var(--muted);font-weight:700}
+.dst-occ{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.dst-empty{font-size:11px;opacity:.35;margin-top:4px}
+/* movement feed */
+.dash-feed-pane{max-height:260px}
+.dash-feed{display:flex;flex-direction:column;gap:6px;overflow-y:auto;max-height:200px}
+.dash-feed::-webkit-scrollbar{width:5px}
+.dash-feed::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:4px}
+.feed-row{display:flex;align-items:center;gap:8px;font-size:12px;background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:7px 11px}
+.feed-row .f-name{font-weight:700;flex-shrink:0}
+.feed-row .f-move{color:var(--muted);flex:1}
+.feed-row .f-move b{color:var(--text);font-weight:600}
+.feed-row .f-time{font-family:'DM Mono';font-size:10px;color:var(--muted);opacity:.7;flex-shrink:0}
+.dash-empty{font-size:14px;color:var(--muted);text-align:center;padding:18px 0}
+
+/* THEMES */
+body.theme-cork{--bg:#8b5e2e;--surface:rgba(255,248,235,.95);--surface2:rgba(240,224,195,.8);--text:#2c1a08;--border:rgba(100,60,20,.2);--muted:rgba(44,26,8,.5);background:#a06830}
+body.theme-cork::before{display:none}
+body.theme-whiteboard{--bg:#f5f7fa;--surface:#fff;--surface2:#f0f2f7;--text:#1a1d2e;--border:rgba(0,0,0,.1);--muted:rgba(26,29,46,.5);background:#eef0f6}
+body.theme-whiteboard::before{display:none}
+body.theme-paper{--bg:#f2e8d0;--surface:rgba(255,252,244,.98);--surface2:rgba(236,222,190,.7);--text:#2a2118;--border:rgba(80,50,20,.15);--muted:rgba(42,33,24,.5);background:#f2e8d0;background-image:repeating-linear-gradient(0deg,transparent,transparent 26px,rgba(0,0,0,.04) 26px,rgba(0,0,0,.04) 27px)}
+body.theme-paper::before{display:none}
+body.theme-cork .chip,body.theme-whiteboard .chip,body.theme-paper .chip{background:rgba(0,0,0,.07);color:var(--text)}
+body.theme-cork .chip-busy,body.theme-whiteboard .chip-busy,body.theme-paper .chip-busy{background:rgba(180,110,0,.12);color:#a06000}
+body.theme-cork .chip-done,body.theme-whiteboard .chip-done,body.theme-paper .chip-done{background:rgba(0,140,70,.12);color:#007040}
+body.theme-cork .chip-help,body.theme-whiteboard .chip-help,body.theme-paper .chip-help{background:rgba(200,40,40,.12);color:#b02020}
+body.theme-cork .chip-card,body.theme-whiteboard .chip-card,body.theme-paper .chip-card{background:rgba(40,100,220,.12);color:#1a60cc}
+body.theme-cork .station,body.theme-whiteboard .station,body.theme-paper .station{box-shadow:0 4px 16px rgba(0,0,0,.18)}
+body.theme-cork .floor,body.theme-whiteboard .floor,body.theme-paper .floor{border-color:rgba(0,0,0,.12);background:rgba(0,0,0,.02)}
+body.theme-cork .topbar,body.theme-whiteboard .topbar,body.theme-paper .topbar{background:rgba(255,255,255,.85)}
+body.theme-cork .brand-name,body.theme-whiteboard .brand-name,body.theme-paper .brand-name{color:var(--text)}
+body.theme-cork .code-badge,body.theme-whiteboard .code-badge,body.theme-paper .code-badge{background:rgba(108,99,255,.1);color:#5b52e0}
+body.theme-cork .modal-box,body.theme-whiteboard .modal-box,body.theme-paper .modal-box{background:var(--surface)}
+body.theme-cork .field input,body.theme-whiteboard .field input,body.theme-paper .field input,
+body.theme-cork .field textarea,body.theme-whiteboard .field textarea,body.theme-paper .field textarea{background:var(--surface2);color:var(--text)}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-icon">CM</div>
+    <div class="brand-name">Class<em>Map</em></div>
+  </div>
+  <div class="bar-right" id="barRight"></div>
+</div>
+
+<!-- ═══ LOGIN ═══ -->
+<section id="view-login">
+  <div class="login-card">
+    <h1>Class<span>Map</span></h1>
+    <p class="login-sub">Live classroom station tracking — everyone on the same map.</p>
+    <div class="seg">
+      <button id="segStudent" class="on">🎒 I'm a student</button>
+      <button id="segTeacher">📋 I'm the teacher</button>
+    </div>
+    <div id="studentFields">
+      <div class="field"><label>CLASS CODE</label>
+        <input id="codeInput" class="code-input" maxlength="6" placeholder="ABC123" autocomplete="off" spellcheck="false"></div>
+      <div class="field"><label>YOUR NAME</label>
+        <input id="nameInput" placeholder="e.g. Alex" autocomplete="off"></div>
+      <div class="login-row">
+        <div class="field"><label>CAT4 — SAS</label>
+          <input id="catSasInput" type="number" min="59" max="141" placeholder="e.g. 108" autocomplete="off"></div>
+        <div class="field"><label>CAT4 — BIAS</label>
+          <input id="catBiasInput" placeholder="e.g. V+ / V= / N+" autocomplete="off"></div>
+      </div>
+      <div class="field"><label>NGRT — READING AGE</label>
+        <input id="ngrtInput" placeholder="e.g. 11.6 (years.months)" autocomplete="off"></div>
+      <p class="login-hint">Copy these from your own results sheet. Leave blank if you don't have them — they only help your teacher group the class.</p>
+    </div>
+    <div id="teacherFields" class="hide">
+      <div class="field"><label>YOUR NAME</label>
+        <input id="teacherNameInput" placeholder="e.g. Ms Johnson" autocomplete="off"></div>
+      <div class="field"><label>CLASS CODE — share this with students</label>
+        <input id="classCodeInput" class="code-input" maxlength="6" placeholder="ABC123" autocomplete="off" spellcheck="false"></div>
+    </div>
+    <div class="login-err" id="loginErr"></div>
+    <button class="btn btn-accent" style="width:100%;justify-content:center;font-size:15px;padding:14px" id="loginBtn">Enter Classroom →</button>
+  </div>
+</section>
+
+<!-- ═══ PRE-LEARNING ASSESSMENT (student, shown before map) ═══ -->
+<section id="view-pla" class="hide">
+  <div class="pla-card">
+    <h1>Pre<span>·Learning</span> Check</h1>
+    <div class="pla-obj" id="plaObjBox"><b>TODAY'S OBJECTIVE</b><span id="plaObjText"></span></div>
+    <div id="plaBody"></div>
+  </div>
+</section>
+
+<!-- ═══ MAP ═══ -->
+<section id="view-map" class="hide">
+  <div class="maphead">
+    <div><h2 id="mapTitle">The Classroom</h2><div class="sub" id="mapSub"></div></div>
+    <span class="code-badge" id="mapCodeBadge">CODE: —</span>
+  </div>
+
+  <!-- Teacher controls -->
+  <div id="teacherPanel" class="teacher-panel hide">
+    <div class="t-grp"><label>THEME</label><div class="theme-swatches" id="themeSwatches"></div></div>
+    <div class="t-divider"></div>
+    <div class="t-grp"><label>MAP</label><span class="map-badge">🏟️ Sports Stadium</span></div>
+    <div class="t-divider"></div>
+    <div class="t-grp">
+      <label>STATIONS</label>
+      <input type="number" id="numStations" min="2" max="12" value="6">
+      <button class="btn btn-accent btn-sm" id="applyNum">Apply</button>
+    </div>
+    <div class="t-divider"></div>
+    <div class="t-grp">
+      <button class="btn btn-go btn-sm" id="showDashBtn">📊 Dashboard</button>
+      <button class="btn btn-accent btn-sm" id="preLearnBtn">🧠 Pre-Learning</button>
+      <button class="btn btn-purple btn-sm" id="addBonusBtn">＋ Add Route</button>
+      <button class="btn btn-ghost btn-sm" id="showBoardBtn">📋 Clarification Board</button>
+    </div>
+    <div class="t-divider"></div>
+    <div class="t-grp">
+      <label class="seq-toggle"><input type="checkbox" id="seqToggle"> 🔒 Sequential mode</label>
+    </div>
+    <div class="t-divider"></div>
+    <div class="t-grp">
+      <button class="btn btn-ghost btn-sm" id="editTitleBtn">✏️ Rename</button>
+      <button class="btn btn-ghost btn-sm" id="clearHelp">Clear clarif.</button>
+      <button class="btn btn-ghost btn-sm" id="resetAll" style="color:var(--accent2)">🗑 Reset</button>
+    </div>
+  </div>
+
+  <!-- Banners -->
+  <div class="banners">
+    <div id="helpBanner"   class="banner banner-help  hide"></div>
+    <div id="cardBanner"   class="banner banner-card  hide"></div>
+    <div id="chatBanner"   class="banner banner-chat  hide"></div>
+    <div id="inviteBanner" class="banner banner-invite hide"></div>
+  </div>
+
+  <!-- Legend -->
+  <div class="legend">
+    <span><i class="dot dot-open"></i> Open</span>
+    <span><i class="dot dot-busy"></i> Working</span>
+    <span><i class="dot dot-done"></i> Finished</span>
+    <span id="legendHelp" class="hide"><i class="dot dot-help"></i> Clarification required</span>
+  </div>
+
+  <!-- Waiting area: logged-in students not yet at any station -->
+  <div id="waitingArea" class="waiting-area hide">
+    <div class="wa-head">
+      <span class="wa-title">🛋️ Waiting Area</span>
+      <span class="wa-sub" id="waSub"></span>
+    </div>
+    <div class="wa-chips" id="waChips"></div>
+  </div>
+
+  <div class="floor" id="floor"></div>
+</section>
+
+<!-- ═══ STUDENT DOCK ═══ -->
+<div id="taskDock" class="dock hide">
+  <div class="dock-sheet">
+    <div class="dock-head">
+      <div class="dock-num" id="dNum">1</div>
+      <div class="dock-info">
+        <h3 id="dName">Route One</h3>
+        <div class="dock-who" id="dWho">You</div>
+        <div id="dBanner" class="dock-banner busy"></div>
+      </div>
+      <button class="btn btn-ghost btn-sm" id="minBtn">— Minimise</button>
+    </div>
+    <!-- Task card (shown when station has one) -->
+    <div id="dockTaskCard" class="dock-task-card hide">
+      <div class="dtc-label">📋 TASK</div>
+      <div id="dockTaskText"></div>
+    </div>
+    <!-- Resource links (shown when station has docs) -->
+    <div id="dockDocs" class="dock-docs hide">
+      <div class="dd-label">📎 RESOURCES</div>
+      <div id="dockDocsList"></div>
+    </div>
+    <div class="dock-body">
+      <div class="actions">
+        <button class="btn btn-accent full" id="aWork">📍 I'm working here</button>
+        <button class="btn btn-danger full" id="aHelp">❓ Clarification required</button>
+        <button class="btn btn-go full" id="aDone">✅ Finished!</button>
+        <button class="btn btn-ghost" id="aNext">➡ Next task</button>
+        <button class="btn btn-ghost" id="aLeave">← Leave</button>
+      </div>
+      <div class="chatbox">
+        <div class="chat-title">💬 Chat with teacher</div>
+        <div class="chat-log" id="chatLog"></div>
+        <div class="chat-input">
+          <input id="chatText" placeholder="Message your teacher…" maxlength="300">
+          <button class="btn btn-accent btn-sm" id="chatSend">Send</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TEACHER CHAT ═══ -->
+<div id="teacherChat" class="tchat hide">
+  <div class="tchat-head">
+    <span>💬 <b id="tChatName">Student</b></span>
+    <button class="btn btn-ghost btn-sm" id="tChatClose">✕</button>
+  </div>
+  <div class="chat-log" id="tChatLog"></div>
+  <div class="chat-input">
+    <input id="tChatText" placeholder="Reply…" maxlength="300">
+    <button class="btn btn-accent btn-sm" id="tChatSend">Send</button>
+  </div>
+</div>
+
+<!-- ═══ EDIT STATION MODAL (rename + resource links) ═══ -->
+<div id="editStationModal" class="modal-overlay hide">
+  <div class="modal-box">
+    <h3 id="editStationTitle">✏️ Edit Route</h3>
+    <p class="modal-sub" id="editStationSub">Rename this route and attach resource links.</p>
+    <div class="modal-scroll">
+    <div class="field"><label>STATION NAME</label>
+      <input id="editStationName" maxlength="40" autocomplete="off"></div>
+    <div class="field"><label>RESOURCE LINKS (paste document / slides / video URLs)</label>
+      <div class="doc-rows" id="editDocRows"></div>
+      <button class="btn btn-ghost btn-sm doc-add-btn" id="editAddDoc">＋ Add link</button>
+    </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="cancelEditStationBtn">Cancel</button>
+      <button class="btn btn-accent" id="saveEditStationBtn">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ ADD BONUS STATION MODAL ═══ -->
+<div id="addStationModal" class="modal-overlay hide">
+  <div class="modal-box">
+    <h3>➕ Add Bonus Station</h3>
+    <p class="modal-sub">Students will be automatically invited to join this route.</p>
+    <div class="modal-scroll">
+    <div class="field"><label>STATION NAME</label>
+      <input id="bonusName" placeholder="e.g. Extension Challenge" maxlength="40" autocomplete="off"></div>
+    <div class="field"><label>TASK CARD (shown to students at this route)</label>
+      <textarea id="bonusTask" placeholder="Describe the task students should complete here…" maxlength="500"></textarea></div>
+    <div class="field"><label>RESOURCE LINKS (optional — paste document/video URLs)</label>
+      <div class="doc-rows" id="bonusDocRows"></div>
+      <button class="btn btn-ghost btn-sm doc-add-btn" id="bonusAddDoc">＋ Add link</button>
+    </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="cancelBonusBtn">Cancel</button>
+      <button class="btn btn-purple" id="saveBonusBtn">🚀 Push to class</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SET PRE-LEARNING OBJECTIVE MODAL (teacher) ═══ -->
+<div id="objModal" class="modal-overlay hide">
+  <div class="modal-box">
+    <h3>🧠 Pre-Learning Objective</h3>
+    <p class="modal-sub">Set a prior-knowledge check that students take before they reach the map. Type the objective, then paste the multiple-choice questions you've prepared.</p>
+    <div class="modal-scroll">
+    <div class="field"><label>LEARNING OBJECTIVE</label>
+      <textarea id="objText" placeholder="e.g. Students will write an informative paragraph using topic sentences and supporting detail." maxlength="400"></textarea></div>
+    <div class="login-row">
+      <div class="field"><label>PHASE / GRADE (optional)</label>
+        <input id="objGrade" placeholder="e.g. Grade 5" maxlength="40" autocomplete="off"></div>
+      <div class="field"><label># QUESTIONS</label>
+        <input id="objNumQ" type="number" min="3" max="10" value="5"></div>
+    </div>
+    <div class="field"><label>QUESTIONS (JSON)</label>
+      <p class="login-hint" style="margin:0 0 6px">Prepare questions anywhere (e.g. in a Claude chat) and paste the JSON here. Format: <code>{"questions":[{"q":"…","options":["a","b","c","d"],"answer":0}]}</code> — <code>answer</code> is the 0-based index of the correct option.</p>
+      <textarea id="objManualJson" placeholder='{"questions":[{"q":"...","options":["...","...","...","..."],"answer":0}]}' style="min-height:130px;font-family:'DM Mono';font-size:12px"></textarea>
+      <button class="btn btn-ghost btn-sm" id="objManualLoad" style="margin-top:8px">📋 Load pasted questions</button>
+    </div>
+    <div class="field"><label>WHO TAKES IT?</label>
+      <div class="grp-mode" id="objReqSel" style="margin-top:2px">
+        <button data-req="1" class="on">Required before the map</button>
+        <button data-req="0">Optional (students can skip)</button>
+      </div>
+      <p class="login-hint" style="margin:8px 0 0">Required: students must finish the check before they reach the classroom map. Optional: a Skip button lets them go straight in.</p>
+    </div>
+    <div class="obj-status" id="objStatus"></div>
+    <div class="obj-preview hide" id="objPreview"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="closeObjBtn">✕ Close</button>
+      <button class="btn btn-go hide" id="publishObjBtn">🚀 Publish to class</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PRE-LEARNING OVERLAY (teacher dashboard) ═══ -->
+<div id="preOverlay" class="dash-overlay hide">
+  <div class="dash-head">
+    <div>
+      <h1>PRE-LEARNING</h1>
+      <p class="dash-sub">Objective, prior-knowledge results, and recommended groups</p>
+    </div>
+    <button class="btn btn-ghost btn-sm dash-close" id="closePreBtn">✕ Close</button>
+  </div>
+  <div class="pl-panel" id="prePanel"></div>
+</div>
+
+<!-- ═══ CLARIFICATION BOARD ═══ -->
+<div id="boardOverlay" class="board-overlay hide">
+  <button class="btn btn-ghost btn-sm board-close" id="closeBoardBtn">✕ Close</button>
+  <h1>CLARIFICATION REQUIRED</h1>
+  <p class="board-sub" id="boardSub">Students needing clarification from the teacher</p>
+  <div class="board-grid" id="boardGrid"></div>
+</div>
+
+<!-- ═══ STUDENT DASHBOARD ═══ -->
+<div id="dashOverlay" class="dash-overlay hide">
+  <div class="dash-head">
+    <div>
+      <h1 id="dashTitle">CLASS DASHBOARD</h1>
+      <p class="dash-sub" id="dashSub">Live view of every student and where they are</p>
+    </div>
+    <button class="btn btn-ghost btn-sm dash-close" id="closeDashBtn">✕ Close</button>
+  </div>
+
+  <!-- summary stat cards -->
+  <div class="dash-stats" id="dashStats"></div>
+
+  <div class="dash-cols">
+    <!-- left: students -->
+    <div class="dash-pane">
+      <div class="dash-pane-title">👥 Students <span id="dashCount" class="dash-pill">0</span></div>
+      <div class="dash-list" id="dashStudents"></div>
+    </div>
+    <!-- right: stations -->
+    <div class="dash-pane">
+      <div class="dash-pane-title">📍 Stations</div>
+      <div class="dash-list" id="dashStations"></div>
+    </div>
+  </div>
+
+  <!-- recent movement feed -->
+  <div class="dash-pane dash-feed-pane">
+    <div class="dash-pane-title">🔄 Recent movement</div>
+    <div class="dash-feed" id="dashFeed"></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════
+     FIREBASE SETUP  ·  EDIT THE CONFIG BELOW, THEN HOST THIS FILE
+     ────────────────────────────────────────────────────────────────
+     1. Go to https://console.firebase.google.com  →  Add project
+        (turn OFF Google Analytics, you don't need it).
+     2. In the project, click the </> "Web" icon to register an app.
+        Give it any nickname, click "Register app". You'll see a
+        firebaseConfig = { ... } block — copy the VALUES into FB_CONFIG below.
+     3. Left menu → Build → Realtime Database → "Create Database".
+        Pick a location, then choose "Start in TEST MODE" for now.
+        (Test mode = anyone with the link can read/write. Fine for a
+         classroom for ~30 days. See the note at the bottom of this file
+         to lock it down later.)
+     4. Host this file for free: drag it onto https://app.netlify.com/drop
+        (or use Vercel / GitHub Pages). Share that link with students.
+     That's it — no app, no login, works on any phone.
+     ════════════════════════════════════════════════════════════════ -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getDatabase, ref, get, set, remove, query, orderByKey, startAt, endAt }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+const FB_CONFIG = {
+  apiKey: " AIzaSyCKzHkZQWi6pkInR0fktQF8xXTfrA1OY-E ",
+  authDomain: " classmap-85e44.firebaseapp.com ",
+  databaseURL: "https://classmap-85e44-default-rtdb.asia-southeast1.firebasedatabase.app",   // e.g. https://yourproj-default-rtdb.firebaseio.com
+  projectId: "classmap-85e44",
+  storageBucket: "classmap-85e44.firebasestorage.app",
+  messagingSenderId: "408805807725",
+  appId: "1:408805807725:web:c6821f092c5b6123035164"
+};
+
+
+
+// Firebase keys cannot contain  . # $ [ ] /  — encode the app's colon keys.
+const enc = k => encodeURIComponent(k).replace(/\./g,'%2E');
+let _db=null, _fbReady=false, _fbError='';
+try{
+  if(String(FB_CONFIG.apiKey).startsWith('PASTE_')){
+    _fbError='Firebase config not filled in yet.';
+  } else {
+    const app=initializeApp(FB_CONFIG);
+    _db=getDatabase(app);
+    _fbReady=true;
+  }
+}catch(e){ _fbError=e&&e.message?e.message:'Firebase init failed.'; }
+
+// Expose a tiny async API for the main (classic) script below.
+window.__cmDB = {
+  ready:()=>_fbReady,
+  error:()=>_fbError,
+  async get(key){
+    if(!_fbReady) throw new Error('fb-not-ready');
+    const snap=await get(ref(_db,'classmap/'+enc(key)));
+    return snap.exists()?snap.val():null;
+  },
+  async set(key,val){
+    if(!_fbReady) throw new Error('fb-not-ready');
+    await set(ref(_db,'classmap/'+enc(key)),val);
+  },
+  async del(key){
+    if(!_fbReady) throw new Error('fb-not-ready');
+    await remove(ref(_db,'classmap/'+enc(key)));
+  },
+  async list(prefix){
+    if(!_fbReady) throw new Error('fb-not-ready');
+    // Range query over encoded keys sharing the prefix.
+    const lo=enc(prefix), hi=lo+'\uf8ff';
+    const q=query(ref(_db,'classmap'),orderByKey(),startAt(lo),endAt(hi));
+    const snap=await get(q);
+    const out=[];
+    if(snap.exists())snap.forEach(c=>{ out.push(decodeURIComponent(c.key)); });
+    return out;
+  }
+};
+window.dispatchEvent(new Event('cm-db-ready'));
+</script>
+
+<script>
+/* ─── STORAGE (Firebase-backed, with in-memory + localStorage cache) ─── */
+const _mem = {};
+// null = untested, true = backend reachable, false = backend failing/unconfigured
+let _sharedOK = null;
+
+function _db(){ return (typeof window!=='undefined') ? window.__cmDB : null; }
+function fbReady(){ const d=_db(); return !!(d&&d.ready&&d.ready()); }
+function fbError(){ const d=_db(); return d&&d.error?d.error():''; }
+
+async function sGet(key){
+  const d=_db();
+  if(d&&d.ready&&d.ready()){
+    try{
+      const v=await d.get(key);
+      _sharedOK=true;
+      if(v!==null&&v!==undefined){ _mem[key]=JSON.stringify(v); return v; }
+      return _mem[key]!==undefined ? JSON.parse(_mem[key]) : null;
+    }catch(e){ _sharedOK=false; }
+  } else { _sharedOK=false; }
+  // cache fallback (same-device only) so the UI still works if FB is down
+  try{ const lv=localStorage.getItem('cm_'+key); if(lv!==null){_mem[key]=lv;return JSON.parse(lv);} }catch(e){}
+  return _mem[key]!==undefined ? JSON.parse(_mem[key]) : null;
+}
+async function sSet(key,val){
+  _mem[key]=JSON.stringify(val);
+  try{ localStorage.setItem('cm_'+key,_mem[key]); }catch(e){}
+  const d=_db();
+  if(d&&d.ready&&d.ready()){
+    try{ await d.set(key,val); _sharedOK=true; }catch(e){ _sharedOK=false; }
+  } else { _sharedOK=false; }
+}
+async function sDel(key){
+  delete _mem[key];
+  try{ localStorage.removeItem('cm_'+key); }catch(e){}
+  const d=_db();
+  if(d&&d.ready&&d.ready()){ try{ await d.del(key); }catch(e){} }
+}
+async function sList(prefix){
+  const keys=new Set();
+  const d=_db();
+  if(d&&d.ready&&d.ready()){
+    try{ (await d.list(prefix)).forEach(k=>keys.add(k)); _sharedOK=true; }catch(e){ _sharedOK=false; }
+  }
+  // merge local cache so freshly-written keys appear immediately
+  try{ for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('cm_'+prefix))keys.add(k.slice(3));} }catch(e){}
+  for(const k in _mem){ if(k.startsWith(prefix))keys.add(k); }
+  return Array.from(keys);
+}
+
+/* ─── UTILS ─── */
+const $  = s => document.querySelector(s);
+const show = id => ['view-login','view-pla','view-map'].forEach(v=>$('#'+v).classList.toggle('hide',v!==id));
+const esc  = t => (t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* lightweight transient toast */
+let _toastTimer=null;
+function toast(msg){
+  let t=document.getElementById('cmToast');
+  if(!t){t=document.createElement('div');t.id='cmToast';document.body.appendChild(t);}
+  t.textContent=msg;
+  t.classList.add('show');
+  clearTimeout(_toastTimer);
+  _toastTimer=setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+/* ─── KEYS ─── */
+let classCode = '';
+const K_CFG   = ()  => 'cfg:'+classCode;
+const K_BONUS = ()  => 'bonus:'+classCode;   // [{id,name,task,ts}]
+const K_INVITE= ()  => 'invite:'+classCode;  // {bonusId, ts} — latest invite
+const kStu    = n   => 'stu:'+classCode+':'+n;
+const kChat   = n   => 'chat:'+classCode+':'+n;
+const kMove   = n   => 'move:'+classCode+':'+n;   // [{from,to,fromLabel,toLabel,ts}]
+const kCode   = c   => 'code:'+c;
+const K_PLA   = ()  => 'pla:'+classCode;          // {objective,grade,questions:[{q,options,answer}],ts,id}
+const kPLAres = n   => 'plares:'+classCode+':'+n; // {name,score,total,answers,ts} per student
+const K_GMODE = ()  => 'gmode:'+classCode;        // 'bands' | 'pla'
+const K_GOVER = ()  => 'gover:'+classCode;        // {studentName: groupIndex} teacher overrides
+const K_GROUPS= ()  => 'groups:'+classCode;       // {groups:[{name,stationId}],assign:{name:gi},mode,plaId}
+
+/* ─── STATE ─── */
+let me={name:null,isTeacher:false};
+let cfg={numStations:6,theme:'dark',title:'The Classroom',stationNames:{},sequential:false,stationDocs:{}};
+let bonusStations=[];   // [{id,name,task,ts}]
+let lastInviteId=null;  // track which invite we've seen
+let current={idx:null,isBonus:false};
+let poll=null,chatTarget=null,lastChatSig='';
+let plaData=null;          // current published PLA {objective,questions,...}
+let plaAnswers=[];         // student's in-progress selected option indices
+let plaQ=0;                // current question index for the student
+let genQuestions=null;     // teacher: questions loaded-but-not-yet-published
+let groupMode='bands';     // 'bands' | 'pla'
+let preOpen=false;         // teacher pre-learning overlay open?
+let _dragInProgress=false; // suppress roster refresh during a drag
+
+/* ─── LABELS ─── */
+const WORDS=['One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve'];
+function defaultStationLabel(idx,total){return idx===total?'You DO 🎯':'Route '+(WORDS[idx-1]||idx);}
+function stationLabel(idx,total){
+  const custom=cfg.stationNames&&cfg.stationNames[idx];
+  return (custom&&String(custom).trim())?custom:defaultStationLabel(idx,total);
+}
+function stationKicker(idx,total){return idx===total?'FINAL · ACHIEVE':'ROUTE '+idx;}
+
+/* ─── TIERS ─── Ready / Steady / Go. Routes cycle through the three tiers
+   in order: 1→Ready, 2→Steady, 3→Go, 4→Ready, … so any number stays balanced. */
+const TIERS=[
+  {key:'ready', name:'Ready',  icon:'🟦'},
+  {key:'steady',name:'Steady', icon:'🟧'},
+  {key:'go',    name:'Go',     icon:'🟩'},
+];
+function tierFor(idx){return TIERS[(idx-1)%3];}
+
+/* ─── SEQUENCE & UNLOCK LOGIC ─── */
+// The ordered path is simply station 1 → 2 → … → numStations.
+// In sequential mode a student may only OPEN station N once they have
+// marked station N-1 as "Finished". Bonus stations are always open
+// (they're invitations / extensions, not part of the linear path).
+// We track each student's set of completed station numbers.
+function unlockedSet(rec){
+  // A station i is unlocked if i===1 OR station (i-1) is in the student's done list.
+  const done=(rec&&Array.isArray(rec.done))?rec.done:[];
+  const s=new Set();
+  for(let i=1;i<=cfg.numStations;i++){
+    if(i===1||done.includes(i-1))s.add(i);
+  }
+  return s;
+}
+function isStationUnlocked(idx,rec){
+  if(!cfg.sequential)return true;
+  if(typeof idx==='string')return true;     // bonus stations are always open
+  return unlockedSet(rec).has(idx);
+}
+
+/* ─── URL / DOC HELPERS ─── */
+// Only allow http/https links to avoid javascript: and other injection.
+function safeUrl(u){
+  if(!u)return null;
+  let s=String(u).trim();
+  if(!s)return null;
+  if(!/^https?:\/\//i.test(s))s='https://'+s;
+  try{ const url=new URL(s); if(url.protocol!=='http:'&&url.protocol!=='https:')return null; return url.href; }
+  catch(e){ return null; }
+}
+function docLabelFromUrl(u){
+  try{ const url=new URL(u); const last=url.pathname.split('/').filter(Boolean).pop(); return decodeURIComponent(last||url.hostname); }
+  catch(e){ return u; }
+}
+// Resolve the doc list for a station id (number → cfg.stationDocs, bonus → bonus.docs)
+function docsFor(station,bonusData){
+  if(typeof station==='string'&&station.startsWith('b')){
+    const b=bonusData||bonusStations.find(x=>x.id===station);
+    return (b&&Array.isArray(b.docs))?b.docs:[];
+  }
+  const d=cfg.stationDocs&&cfg.stationDocs[station];
+  return Array.isArray(d)?d:[];
+}
+
+/* ─── THEMES ─── */
+const THEMES=[
+  {id:'dark',      name:'Dark',       sw:'#1a1d27'},
+  {id:'cork',      name:'Cork',       sw:'#a06830'},
+  {id:'whiteboard',name:'Whiteboard', sw:'#f5f7fa'},
+  {id:'paper',     name:'Paper',      sw:'#f2e8d0'},
+];
+function applyTheme(t){
+  const b=document.body;
+  THEMES.forEach(th=>b.classList.remove('theme-'+th.id));
+  if(t&&t!=='dark')b.classList.add('theme-'+t);
+  cfg.theme=t||'dark';
+}
+
+function genCode(){return Array.from({length:6},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');}
+
+/* ─── SEGMENT ─── */
+$('#segStudent').onclick=()=>{me.isTeacher=false;$('#segStudent').classList.add('on');$('#segTeacher').classList.remove('on');$('#studentFields').classList.remove('hide');$('#teacherFields').classList.add('hide');};
+$('#segTeacher').onclick=()=>{me.isTeacher=true;$('#segTeacher').classList.add('on');$('#segStudent').classList.remove('on');$('#studentFields').classList.add('hide');$('#teacherFields').classList.remove('hide');if(!$('#classCodeInput').value)$('#classCodeInput').value=genCode();};
+['codeInput','classCodeInput'].forEach(id=>{$('#'+id).addEventListener('input',function(){this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'');});});
+
+/* ─── LOGIN ─── */
+$('#loginBtn').onclick=doLogin;
+['nameInput','codeInput','teacherNameInput','classCodeInput'].forEach(id=>{const el=$('#'+id);if(el)el.onkeydown=e=>{if(e.key==='Enter')doLogin();};});
+
+async function doLogin(){
+  const err=$('#loginErr'); err.textContent='';
+  if(me.isTeacher){
+    const tName=$('#teacherNameInput').value.trim();
+    if(!tName){err.textContent='Please enter your name.';return;}
+    const code=$('#classCodeInput').value.trim().toUpperCase();
+    if(code.length<4){err.textContent='Class code must be at least 4 characters.';return;}
+    classCode=code; me.name=tName; me.isTeacher=true;
+    await sSet(kCode(code),{teacher:tName,ts:Date.now()});
+    const stored=await sGet(K_CFG());
+    if(stored) cfg=Object.assign(cfg,stored); else await sSet(K_CFG(),cfg);
+    const storedBonus=await sGet(K_BONUS());
+    if(storedBonus) bonusStations=storedBonus;
+    applyTheme(cfg.theme);
+    const gm=await sGet(K_GMODE()); if(gm==='pla'||gm==='bands')groupMode=gm;
+    plaData=await sGet(K_PLA());
+    enterMap();
+  } else {
+    const code=$('#codeInput').value.trim().toUpperCase();
+    const name=$('#nameInput').value.trim();
+    if(code.length<4){err.textContent='Enter your class code.';return;}
+    if(!name){err.textContent='Enter your name.';return;}
+    let codeRec=await sGet(kCode(code));
+    if(!codeRec){
+      // The shared store can lag right after the teacher creates the code — retry once.
+      await new Promise(r=>setTimeout(r,600));
+      codeRec=await sGet(kCode(code));
+    }
+    if(!codeRec){
+      if(!fbReady()){
+        const e2=fbError()||'';
+        err.textContent=/not filled in/i.test(e2)
+          ? '⚙️ This page isn\u2019t set up yet — the teacher needs to add the Firebase config.'
+          : '⚠️ Can\u2019t reach the classroom database right now. Check your internet and try again.';
+      } else if(_sharedOK===false){
+        err.textContent='⚠️ Can\u2019t reach the classroom database right now. Check your internet and try again.';
+      } else {
+        err.textContent='❌ Code not found. Double-check it with your teacher — the code is case-insensitive.';
+      }
+      return;
+    }
+    classCode=code; me.name=name; me.isTeacher=false;
+    const stored=await sGet(K_CFG());
+    if(stored) cfg=Object.assign(cfg,stored);
+    const storedBonus=await sGet(K_BONUS());
+    if(storedBonus) bonusStations=storedBonus;
+    applyTheme(cfg.theme);
+    // Self-reported standardised scores (privacy-safe — no teacher roster).
+    const catSas=parseInt($('#catSasInput').value)||null;
+    const catBias=($('#catBiasInput').value||'').trim().slice(0,20)||null;
+    const ngrt=parseFloat($('#ngrtInput').value)||null;
+    const existing=await sGet(kStu(name));
+    if(!existing){
+      await sSet(kStu(name),{name,station:null,status:'idle',card:'none',done:[],catSas,catBias,ngrt,ts:Date.now()});
+    } else {
+      // refresh scores if the student re-entered them
+      existing.catSas=catSas??existing.catSas; existing.catBias=catBias??existing.catBias; existing.ngrt=ngrt??existing.ngrt;
+      await sSet(kStu(name),existing);
+    }
+    // track current invite so we don't immediately re-show it
+    const inv=await sGet(K_INVITE());
+    if(inv) lastInviteId=inv.bonusId;
+    // If a PLA is published and this student hasn't completed it, do it first.
+    plaData=await sGet(K_PLA());
+    const already=await sGet(kPLAres(name));
+    if(plaData&&plaData.questions&&plaData.questions.length&&!already){
+      renderBar(); startPlaForStudent(); return;
+    }
+    enterMap();
+  }
+}
+
+/* ─── TOPBAR ─── */
+function renderBar(){
+  $('#barRight').innerHTML=me.name
+    ?`<span style="font-size:12px;font-weight:600;color:var(--muted)">${me.isTeacher?'📋 Teacher':'🎒 '+esc(me.name)}</span>
+      <button class="btn btn-ghost btn-sm" id="logoutBtn">Log out</button>`:''
+  const lo=$('#logoutBtn'); if(!lo)return;
+  lo.onclick=()=>{
+    stopPoll(); me={name:null,isTeacher:false}; classCode=''; bonusStations=[]; lastInviteId=null;
+    plaData=null; plaAnswers=[]; plaQ=0; genQuestions=null;
+    const b=document.body; b.classList.remove('docked','station-min');
+    THEMES.forEach(t=>b.classList.remove('theme-'+t.id));
+    ['taskDock','teacherChat','addStationModal','editStationModal','boardOverlay','dashOverlay','preOverlay','objModal'].forEach(id=>$('#'+id).classList.add('hide'));
+    dashOpen=false; preOpen=false;
+    chatTarget=null; show('view-login');
+    ['nameInput','codeInput','teacherNameInput','classCodeInput','catSasInput','catBiasInput','ngrtInput'].forEach(id=>{const el=$('#'+id);if(el)el.value='';});
+    $('#loginErr').textContent='';
+    me.isTeacher=false;
+    $('#segStudent').classList.add('on');$('#segTeacher').classList.remove('on');
+    $('#studentFields').classList.remove('hide');$('#teacherFields').classList.add('hide');
+  };
+}
+
+/* ─── ENTER MAP ─── */
+function enterMap(){
+  $('#mapTitle').textContent=cfg.title;
+  $('#mapSub').textContent=me.isTeacher?'Live view — students appear as they pick stations':'Tap a station on the map to start working';
+  $('#mapCodeBadge').textContent='CODE: '+classCode;
+  $('#teacherPanel').classList.toggle('hide',!me.isTeacher);
+  $('#legendHelp').classList.toggle('hide',!me.isTeacher);
+  if(me.isTeacher)buildThemeBar();
+  renderBar(); show('view-map'); refresh(); startPoll();
+}
+
+/* ─── THEME BAR ─── */
+function buildThemeBar(){
+  const bar=$('#themeSwatches'); bar.innerHTML='';
+  THEMES.forEach(t=>{
+    const b=document.createElement('div');
+    b.className='swatch'+(cfg.theme===t.id?' on':'');
+    b.title=t.name; b.style.background=t.sw;
+    b.onclick=async()=>{cfg.theme=t.id;applyTheme(t.id);await sSet(K_CFG(),cfg);buildThemeBar();};
+    bar.appendChild(b);
+  });
+  $('#numStations').value=cfg.numStations;
+  const seq=$('#seqToggle'); if(seq)seq.checked=!!cfg.sequential;
+}
+
+$('#seqToggle').onchange=async function(){
+  cfg.sequential=this.checked;
+  await sSet(K_CFG(),cfg);
+  refresh();
+};
+
+$('#applyNum').onclick=async()=>{
+  const n=Math.max(2,Math.min(12,parseInt($('#numStations').value)||6));
+  cfg.numStations=n;$('#numStations').value=n;await sSet(K_CFG(),cfg);refresh();
+};
+$('#editTitleBtn').onclick=async()=>{
+  const t=prompt('Classroom name:',cfg.title);
+  if(t&&t.trim()){cfg.title=t.trim();$('#mapTitle').textContent=cfg.title;await sSet(K_CFG(),cfg);}
+};
+$('#clearHelp').onclick=async()=>{
+  const keys=await sList('stu:'+classCode+':');
+  for(const k of keys){const s=await sGet(k);if(s&&s.status==='help'){s.status='busy';s.ts=Date.now();await sSet(k,s);}}
+  refresh();
+};
+$('#resetAll').onclick=async()=>{
+  if(!confirm('Remove all students from the map and clear bonus stations?'))return;
+  const keys=await sList('stu:'+classCode+':'); for(const k of keys) await sDel(k);
+  const chats=await sList('chat:'+classCode+':'); for(const k of chats) await sDel(k);
+  const moves=await sList('move:'+classCode+':'); for(const k of moves) await sDel(k);
+  const plr=await sList('plares:'+classCode+':'); for(const k of plr) await sDel(k);
+  await sDel(K_GOVER());
+  await sDel(K_GROUPS());
+  bonusStations=[]; await sSet(K_BONUS(),[]);
+  await sDel(K_INVITE());
+  $('#teacherChat').classList.add('hide'); chatTarget=null; refresh();
+};
+
+/* ─── DOC-ROW EDITOR (reusable) ─── */
+function makeDocRow(container,url){
+  const row=document.createElement('div');
+  row.className='doc-row';
+  row.innerHTML=`<input type="text" placeholder="https://… (Google Doc, slides, video, PDF link)" value="${esc(url||'')}">
+    <button class="doc-del" title="Remove">✕</button>`;
+  row.querySelector('.doc-del').onclick=()=>row.remove();
+  container.appendChild(row);
+  return row;
+}
+function readDocRows(container){
+  const out=[];
+  container.querySelectorAll('.doc-row input').forEach(inp=>{
+    const u=safeUrl(inp.value);
+    if(u)out.push({url:u,label:docLabelFromUrl(u)});
+  });
+  return out;
+}
+
+/* ─── ADD BONUS STATION ─── */
+$('#addBonusBtn').onclick=()=>{
+  $('#bonusName').value=''; $('#bonusTask').value='';
+  $('#bonusDocRows').innerHTML='';
+  makeDocRow($('#bonusDocRows'),'');
+  $('#addStationModal').classList.remove('hide');
+  setTimeout(()=>$('#bonusName').focus(),50);
+};
+$('#bonusAddDoc').onclick=()=>makeDocRow($('#bonusDocRows'),'');
+$('#cancelBonusBtn').onclick=()=>$('#addStationModal').classList.add('hide');
+$('#saveBonusBtn').onclick=async()=>{
+  const NAME_MAX=40, TASK_MAX=500, MAX_BONUS=12;
+  const name=$('#bonusName').value.trim().slice(0,NAME_MAX);
+  const task=$('#bonusTask').value.trim().slice(0,TASK_MAX);
+  const docs=readDocRows($('#bonusDocRows')).slice(0,8);
+  if(!name){$('#bonusName').focus();return;}
+  if(bonusStations.length>=MAX_BONUS){
+    alert('You can have at most '+MAX_BONUS+' added stations. Remove one before adding another.');
+    return;
+  }
+  const bonus={id:'b'+Date.now(),name,task,docs,ts:Date.now()};
+  bonusStations.push(bonus);
+  await sSet(K_BONUS(),bonusStations);
+  // push invite so students get notified
+  await sSet(K_INVITE(),{bonusId:bonus.id,name:bonus.name,ts:Date.now()});
+  $('#addStationModal').classList.add('hide');
+  refresh();
+};
+
+/* ════════════════════════════════════════════════════════════════
+   PRE-LEARNING ASSESSMENT  (PLA)
+   - Teacher writes objective → Claude API generates an MCQ check.
+   - Students take it before reaching the map; score captured.
+   - Dashboard panel: objective, per-student results, recommended groups.
+   ════════════════════════════════════════════════════════════════ */
+
+/* ─── STUDENT: take the PLA ─── */
+function startPlaForStudent(){
+  plaAnswers=new Array(plaData.questions.length).fill(null);
+  plaQ=0;
+  $('#plaObjText').textContent=plaData.objective||'';
+  show('view-pla');
+  renderPlaQuestion();
+}
+function renderPlaQuestion(){
+  const body=$('#plaBody');
+  const total=plaData.questions.length;
+  const q=plaData.questions[plaQ];
+  const optional=plaData.required===false;
+  body.innerHTML=`
+    <div class="pla-progress">Question ${plaQ+1} of ${total}</div>
+    <div class="pla-q">${esc(q.q)}</div>
+    <div class="pla-opts" id="plaOpts"></div>
+    <div class="pla-nav">
+      ${plaQ>0?'<button class="btn btn-ghost" id="plaPrev">← Back</button>':''}
+      <button class="btn btn-accent full" id="plaNext">${plaQ===total-1?'Finish & enter classroom →':'Next →'}</button>
+    </div>
+    ${optional?'<button class="btn btn-ghost btn-sm full pla-skip" id="plaSkip" style="margin-top:10px">Skip — go straight to the map</button>':''}`;
+  const opts=$('#plaOpts');
+  q.options.forEach((opt,i)=>{
+    const el=document.createElement('button');
+    el.className='pla-opt'+(plaAnswers[plaQ]===i?' sel':'');
+    el.innerHTML=`<span class="letter">${'ABCDEFGH'[i]}</span><span>${esc(opt)}</span>`;
+    el.onclick=()=>{plaAnswers[plaQ]=i;renderPlaQuestion();};
+    opts.appendChild(el);
+  });
+  const nx=$('#plaNext');
+  nx.onclick=()=>{
+    if(plaAnswers[plaQ]===null){toast('Pick an answer to continue.');return;}
+    if(plaQ<total-1){plaQ++;renderPlaQuestion();}
+    else finishPla();
+  };
+  const pv=$('#plaPrev'); if(pv)pv.onclick=()=>{plaQ--;renderPlaQuestion();};
+  const sk=$('#plaSkip'); if(sk)sk.onclick=()=>enterMap();
+}
+async function finishPla(){
+  const total=plaData.questions.length;
+  let score=0;
+  plaData.questions.forEach((q,i)=>{if(plaAnswers[i]===q.answer)score++;});
+  await sSet(kPLAres(me.name),{name:me.name,score,total,answers:plaAnswers,ts:Date.now()});
+  const pct=Math.round(score/total*100);
+  $('#plaBody').innerHTML=`
+    <div class="pla-done-emoji">${pct>=70?'🎉':pct>=40?'👍':'💪'}</div>
+    <div class="pla-q" style="text-align:center">You scored ${score} / ${total} (${pct}%)</div>
+    <p style="text-align:center;color:var(--muted);font-size:13px;margin-bottom:20px">Thanks! Your teacher will use this to set up today's groups.</p>
+    <button class="btn btn-go full" id="plaEnter">Enter the classroom →</button>`;
+  $('#plaEnter').onclick=()=>enterMap();
+}
+
+/* ─── TEACHER: open objective modal ─── */
+$('#preLearnBtn').onclick=async()=>{
+  plaData=await sGet(K_PLA());
+  // PLA present → results + grouping panel. Absent → manual groups builder.
+  openPreOverlay();
+};
+function openObjModal(){
+  genQuestions=null;
+  $('#objText').value=plaData?.objective||'';
+  $('#objGrade').value=plaData?.grade||(cfg.title||'');
+  $('#objNumQ').value=5;
+  $('#objStatus').textContent='';
+  $('#objPreview').classList.add('hide'); $('#objPreview').innerHTML='';
+  $('#objManualJson').value='';
+  $('#publishObjBtn').classList.add('hide');
+  setObjReq(plaData?.required===false?0:1);   // default Required
+  $('#objModal').classList.remove('hide');
+  $('#objModal').querySelector('.modal-scroll').scrollTop=0;
+  setTimeout(()=>$('#objText').focus(),50);
+}
+let objRequired=1;
+function setObjReq(v){
+  objRequired=v?1:0;
+  $('#objReqSel').querySelectorAll('button').forEach(b=>b.classList.toggle('on',(+b.dataset.req)===objRequired));
+}
+$('#objReqSel').querySelectorAll('button').forEach(b=>{ b.onclick=()=>setObjReq(+b.dataset.req); });
+// Explicit Close — the only way out besides publishing. (No Esc / click-outside.)
+$('#closeObjBtn').onclick=()=>$('#objModal').classList.add('hide');
+
+/* Validate + normalise a pasted questions array. */
+function validateQuestions(raw){
+  let qs=Array.isArray(raw)?raw:(raw&&raw.questions);
+  qs=(qs||[]).filter(q=>q&&typeof q.q==='string'&&Array.isArray(q.options)&&q.options.length>=2&&Number.isInteger(q.answer)&&q.answer>=0&&q.answer<q.options.length);
+  return qs;
+}
+function acceptQuestions(qs){
+  genQuestions=qs;
+  renderObjPreview(qs);
+  $('#objStatus').style.color='var(--go)';
+  $('#objStatus').textContent='✅ '+qs.length+' question'+(qs.length===1?'':'s')+' ready. Review below, then publish.';
+  $('#publishObjBtn').classList.remove('hide');
+}
+
+/* Teacher-directed — load the questions JSON the teacher pasted. */
+$('#objManualLoad').onclick=()=>{
+  const txt=$('#objManualJson').value.trim().replace(/```json|```/g,'').trim();
+  if(!$('#objText').value.trim()){$('#objStatus').style.color='var(--accent2)';$('#objStatus').textContent='Type the objective above first so groups can be labelled.';$('#objText').focus();return;}
+  if(!txt){$('#objManualJson').focus();$('#objStatus').style.color='var(--accent2)';$('#objStatus').textContent='Paste your questions JSON above.';return;}
+  try{
+    const qs=validateQuestions(JSON.parse(txt));
+    if(!qs.length)throw new Error('no valid questions found in that JSON');
+    acceptQuestions(qs);
+  }catch(e){
+    $('#objStatus').style.color='var(--accent2)';
+    $('#objStatus').textContent='⚠️ Couldn\u2019t read that JSON ('+(e.message||'parse error')+'). Check the format and try again.';
+  }
+};
+function renderObjPreview(qs){
+  const box=$('#objPreview');
+  box.innerHTML=qs.map((q,i)=>`
+    <div class="opq">${i+1}. ${esc(q.q)}</div>
+    ${q.options.map((o,j)=>`<div class="opo${j===q.answer?' correct':''}">${'ABCDEFGH'[j]}) ${esc(o)}${j===q.answer?' ✓':''}</div>`).join('')}
+  `).join('');
+  box.classList.remove('hide');
+}
+$('#publishObjBtn').onclick=async()=>{
+  if(!genQuestions||!genQuestions.length)return;
+  const objective=$('#objText').value.trim();
+  const grade=$('#objGrade').value.trim();
+  const fresh=!plaData||plaData.objective!==objective;
+  plaData={objective,grade,questions:genQuestions,required:objRequired===1,id:'pla'+Date.now(),ts:Date.now()};
+  await sSet(K_PLA(),plaData);
+  // New objective ⇒ clear previous results so students retake.
+  if(fresh){
+    const rk=await sList('plares:'+classCode+':');
+    for(const k of rk) await sDel(k);
+    await sDel(K_GOVER());
+    await sDel(K_GROUPS());
+  }
+  $('#objModal').classList.add('hide');
+  toast(plaData.required?'🧠 Published — students must take it before the map.':'🧠 Published — students can take or skip it at login.');
+  openPreOverlay();
+};
+
+/* ─── TEACHER: Pre-Learning overlay (panel) ─── */
+$('#closePreBtn').onclick=()=>{preOpen=false;$('#preOverlay').classList.add('hide');};
+function openPreOverlay(){preOpen=true;$('#preOverlay').classList.remove('hide');renderPrePanel();}
+
+/* Poll-safe refresh: only re-render the panel when the student roster actually
+   changes (new login / leave), and never while the teacher is editing. This
+   stops dropdowns and drags from being wiped every few seconds. */
+let _rosterSig='';
+async function refreshPanelRoster(){
+  const ae=document.activeElement;
+  if(ae&&(ae.classList.contains('grp-name-in')||ae.classList.contains('grp-station-sel')||(ae.closest&&ae.closest('.doc-rows')))) return;
+  if(_dragInProgress) return;
+  const skeys=await sList('stu:'+classCode+':');
+  const names=[];
+  for(const k of skeys){const s=await sGet(k);if(s&&s.name)names.push(s.name);}
+  const sig=names.sort().join('|');
+  if(sig===_rosterSig) return;     // nothing changed → leave the editor alone
+  _rosterSig=sig;
+  renderPrePanel();
+}
+
+/* CAT4+NGRT band helper → returns a coarse readiness band 0(low)..2(high) */
+function bandOf(s){
+  let pts=0,n=0;
+  if(s.catSas!=null){ n++; pts+= s.catSas>=112?2 : s.catSas>=89?1 : 0; }
+  if(s.ngrt!=null){ const age=parseFloat(s.ngrt); if(!isNaN(age)){ n++; pts+= age>=12?2 : age>=10?1 : 0; } }
+  if(!n)return null;
+  const avg=pts/n;
+  return avg>=1.5?2:avg>=0.75?1:0;
+}
+const BANDLBL=['Developing','Secure','Extending'];
+
+/* Build homogeneous groups of ~target size from a sorted student list. */
+function chunkGroups(sorted,target){
+  const groups=[];
+  for(let i=0;i<sorted.length;i+=target)groups.push(sorted.slice(i,i+target));
+  // avoid a lone straggler — merge a size-1 last group into the previous one
+  if(groups.length>1&&groups[groups.length-1].length===1){
+    groups[groups.length-2]=groups[groups.length-2].concat(groups.pop());
+  }
+  return groups;
+}
+
+async function renderPrePanel(){
+  // Don't clobber an in-progress edit (typing a name / choosing a station).
+  const ae=document.activeElement;
+  if(ae&&(ae.classList.contains('grp-name-in')||ae.classList.contains('grp-station-sel'))) return;
+  const fresh=await sGet(K_PLA()); if(fresh)plaData=fresh; else plaData=null;
+  const panel=$('#prePanel');
+  if(!plaData||!plaData.questions||!plaData.questions.length){
+    await renderManualPanel();
+    return;
+  }
+  // gather students + their PLA results
+  const skeys=await sList('stu:'+classCode+':');
+  const students=[];
+  for(const k of skeys){const s=await sGet(k);if(s&&s.name)students.push(s);}
+  const resById={};
+  const rkeys=await sList('plares:'+classCode+':');
+  for(const k of rkeys){const r=await sGet(k);if(r&&r.name)resById[r.name]=r;}
+  students.forEach(s=>{s._res=resById[s.name]||null;s._band=bandOf(s);});
+  students.sort((a,b)=>a.name.localeCompare(b.name));
+
+  const taken=students.filter(s=>s._res).length;
+  panel.innerHTML=`
+    <div class="pl-objbar">
+      <div class="pl-obj-txt"><b>OBJECTIVE</b>${esc(plaData.objective)}</div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <span class="dash-pill">${taken}/${students.length} completed</span>
+        <span class="pl-badge ${plaData.required===false?'b-pla-mid':'b-pla-hi'}">${plaData.required===false?'Optional':'Required'}</span>
+        <button class="btn btn-ghost btn-sm" id="editObjBtn">✏️ New objective</button>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap">
+      <span class="pl-sub" style="margin:0">Group by</span>
+      <div class="grp-mode" id="grpModeSel">
+        <button data-m="bands" class="${groupMode==='bands'?'on':''}">CAT4 + NGRT bands</button>
+        <button data-m="pla" class="${groupMode==='pla'?'on':''}">Prior knowledge (PLA)</button>
+      </div>
+      <button class="btn btn-accent btn-sm pl-regen" id="autoGroupBtn">🔀 Auto-group</button>
+    </div>
+    <div class="pl-grid">
+      <div>
+        <div class="pl-sub">Per-student results</div>
+        <div id="plResults"></div>
+      </div>
+      <div>
+        <div class="pl-sub">Groups <span style="font-weight:400;text-transform:none;color:var(--muted)">(rename, set a station, drag names between groups)</span></div>
+        <div class="grp-toolbar">
+          <button class="btn btn-ghost btn-sm" id="addGroupBtn">＋ Add group</button>
+          <button class="btn btn-go btn-sm" id="sendMapBtn">📍 Send groups to map</button>
+        </div>
+        <div class="grp-cols" id="plGroups"></div>
+      </div>
+    </div>
+    <div class="pl-outcomes" id="plOutcomes"></div>`;
+
+  // results column
+  $('#plResults').innerHTML=students.map(s=>{
+    const r=s._res;
+    let scoreHtml,scoreBadge;
+    if(r){
+      const pct=Math.round(r.score/r.total*100);
+      const cls=pct>=70?'b-pla-hi':pct>=40?'b-pla-mid':'b-pla-lo';
+      scoreHtml=`<span class="pl-score">${r.score}/${r.total}</span>`;
+      scoreBadge=`<span class="pl-badge ${cls}">${pct}%</span>`;
+    } else {
+      scoreHtml='<span class="pl-score">—</span>';
+      scoreBadge='<span class="pl-badge b-na">not taken</span>';
+    }
+    const cat=s.catSas!=null?`<span class="pl-badge b-cat" title="CAT4 SAS${s.catBias?' · bias '+esc(s.catBias):''}">SAS ${s.catSas}${s.catBias?' '+esc(s.catBias):''}</span>`:'';
+    const ng=s.ngrt!=null?`<span class="pl-badge b-ngrt" title="NGRT reading age">RA ${esc(String(s.ngrt))}</span>`:'';
+    return `<div class="pl-srow">
+      <span class="pl-name">${esc(s.name)}</span>
+      ${cat}${ng}${scoreBadge}${scoreHtml}
+    </div>`;
+  }).join('')||'<div class="pl-empty">No students yet.</div>';
+
+  // groups column
+  await renderGroups(students);
+
+  // wiring
+  $('#editObjBtn').onclick=()=>{$('#preOverlay').classList.add('hide');preOpen=false;openObjModal();};
+  $('#grpModeSel').querySelectorAll('button').forEach(b=>{
+    b.onclick=async()=>{groupMode=b.dataset.m;await sSet(K_GMODE(),groupMode);await sDel(K_GROUPS());await sDel(K_GOVER());renderPrePanel();};
+  });
+  $('#autoGroupBtn').onclick=async()=>{await sDel(K_GROUPS());await sDel(K_GOVER());renderPrePanel();};
+  $('#addGroupBtn').onclick=async()=>{
+    const g=await loadGroups(students);
+    g.groups.push({name:'Group '+(g.groups.length+1),stationId:''});
+    await sSet(K_GROUPS(),g); renderPrePanel();
+  };
+  $('#sendMapBtn').onclick=()=>sendGroupsToMap(students);
+}
+
+/* List of assignable map targets: main stations 1..n + bonus stations. */
+function stationOptions(){
+  const opts=[];
+  for(let i=1;i<=cfg.numStations;i++)opts.push({id:String(i),label:stationLabel(i,cfg.numStations)});
+  bonusStations.forEach(b=>opts.push({id:b.id,label:'✨ '+b.name}));
+  return opts;
+}
+
+/* Build the seed assignment (by current mode) for students with the needed data. */
+function seedAssignment(students){
+  let pool,sortVal;
+  if(groupMode==='pla'){ pool=students.filter(s=>s._res); sortVal=s=>-(s._res.score/s._res.total); }
+  else { pool=students.filter(s=>s._band!=null); sortVal=s=>-s._band; }
+  const sorted=[...pool].sort((a,b)=>sortVal(a)-sortVal(b)||a.name.localeCompare(b.name));
+  const target=Math.max(3,Math.min(5,Math.round(Math.sqrt(sorted.length))||4));
+  const auto=chunkGroups(sorted,target);
+  return {auto,pool};
+}
+
+/* Load saved groups, or create them from the current auto-seed. Persists if new. */
+async function loadGroups(students){
+  let g=await sGet(K_GROUPS());
+  const validMode=g&&g.mode===groupMode&&g.plaId===plaData.id&&Array.isArray(g.groups)&&g.groups.length;
+  if(validMode){
+    g.assign=g.assign||{};
+    return g;
+  }
+  // fresh seed
+  const {auto}=seedAssignment(students);
+  const groups=(auto.length?auto:[[]]).map((_,i)=>({name:'Group '+(i+1),stationId:''}));
+  const assign={};
+  auto.forEach((grp,gi)=>grp.forEach(s=>{assign[s.name]=gi;}));
+  g={groups,assign,mode:groupMode,plaId:plaData.id};
+  await sSet(K_GROUPS(),g);
+  return g;
+}
+
+function labelMetric(s){
+  if(groupMode==='pla')return s._res?Math.round(s._res.score/s._res.total*100)+'%':'no PLA';
+  return s._band!=null?BANDLBL[s._band]:'no data';
+}
+
+/* ════════════════════════════════════════════════════════════════
+   MANUAL GROUPS  (no PLA) — teacher builds & names groups freely.
+   Each group is a station-format container that can hold resource
+   links (same architecture as station docs) and target a map station.
+   Stored in K_GROUPS with manual:true and a docs[] per group.
+   ════════════════════════════════════════════════════════════════ */
+async function loadManualGroups(){
+  let g=await sGet(K_GROUPS());
+  if(g&&g.manual&&Array.isArray(g.groups)&&g.groups.length){ g.assign=g.assign||{}; return g; }
+  // start with two empty named groups
+  g={manual:true,groups:[{name:'Group 1',stationId:'',docs:[]},{name:'Group 2',stationId:'',docs:[]}],assign:{}};
+  await sSet(K_GROUPS(),g);
+  return g;
+}
+
+async function renderManualPanel(){
+  // Don't clobber an in-progress edit.
+  const ae=document.activeElement;
+  if(ae&&(ae.classList.contains('grp-name-in')||ae.classList.contains('grp-station-sel')||ae.closest&&ae.closest('.doc-rows'))) return;
+  const panel=$('#prePanel');
+  const skeys=await sList('stu:'+classCode+':');
+  const students=[];
+  for(const k of skeys){const s=await sGet(k);if(s&&s.name)students.push(s);}
+  students.sort((a,b)=>a.name.localeCompare(b.name));
+  const g=await loadManualGroups();
+
+  panel.innerHTML=`
+    <div class="pl-objbar">
+      <div class="pl-obj-txt"><b>MANUAL GROUPING</b>No pre-learning check is set. Create and name groups as you need, attach resource links, then send them to the map.</div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <span class="dash-pill">${students.length} student${students.length===1?'':'s'}</span>
+        <button class="btn btn-ghost btn-sm" id="setupPlaBtn">🧠 Set up a check instead</button>
+      </div>
+    </div>
+    <div class="grp-toolbar">
+      <button class="btn btn-ghost btn-sm" id="addGroupBtn">＋ Add group</button>
+      <button class="btn btn-go btn-sm" id="sendMapBtn">📍 Send groups to map</button>
+    </div>
+    <div class="pl-grid">
+      <div>
+        <div class="pl-sub">Students <span style="font-weight:400;text-transform:none;color:var(--muted)">(tap a name to assign, or drag)</span></div>
+        <div class="grp-box" data-gi="-1" id="manualTray"><div class="grp-chips" id="manualTrayChips"></div></div>
+      </div>
+      <div>
+        <div class="pl-sub">Groups <span style="font-weight:400;text-transform:none;color:var(--muted)">(name, add links, set a station)</span></div>
+        <div class="grp-cols" id="plGroups"></div>
+      </div>
+    </div>`;
+
+  renderManualGroups(students,g);
+
+  $('#setupPlaBtn').onclick=()=>{$('#preOverlay').classList.add('hide');preOpen=false;openObjModal();};
+  $('#addGroupBtn').onclick=async()=>{
+    const gg=await loadManualGroups();
+    gg.groups.push({name:'Group '+(gg.groups.length+1),stationId:'',docs:[]});
+    await sSet(K_GROUPS(),gg); renderManualPanel();
+  };
+  $('#sendMapBtn').onclick=()=>sendGroupsToMap(students);
+}
+
+function renderManualGroups(students,g){
+  const numGroups=g.groups.length;
+  const buckets=Array.from({length:numGroups},()=>[]);
+  const tray=[];
+  students.forEach(s=>{
+    const gi=g.assign[s.name];
+    if(gi!=null&&gi>=0&&gi<numGroups)buckets[gi].push(s); else tray.push(s);
+  });
+  // unassigned tray
+  $('#manualTrayChips').innerHTML=tray.map(s=>
+    `<span class="grp-chip" draggable="true" data-name="${esc(s.name)}">${esc(s.name)}</span>`
+  ).join('')||'<span class="grp-empty-chip">all students are grouped</span>';
+
+  const opts=stationOptions();
+  const cont=$('#plGroups');
+  cont.innerHTML=g.groups.map((grp,gi)=>{
+    const chips=buckets[gi].map(s=>
+      `<span class="grp-chip" draggable="true" data-name="${esc(s.name)}">${esc(s.name)}</span>`
+    ).join('')||'<span class="grp-empty-chip">drag names here</span>';
+    const sel=`<select data-gi="${gi}" class="grp-station-sel">
+        <option value="">— choose a route —</option>
+        ${opts.map(o=>`<option value="${esc(o.id)}"${grp.stationId===o.id?' selected':''}>${esc(o.label)}</option>`).join('')}
+      </select>`;
+    const links=(grp.docs&&grp.docs.length)
+      ? grp.docs.map(d=>`<a class="station-doc-link" href="${esc(d.url)}" target="_blank" rel="noopener">📎 ${esc(d.label||docLabelFromUrl(d.url))}</a>`).join('')
+      : '<span class="grp-empty-chip">no links yet</span>';
+    return `<div class="grp-box" data-gi="${gi}">
+      <div class="grp-h">
+        <div class="grp-h-edit">
+          <span class="grp-num">${gi+1}</span>
+          <input class="grp-name-in" data-gi="${gi}" value="${esc(grp.name)}" maxlength="30" placeholder="Group name">
+        </div>
+        <button class="grp-del" data-gi="${gi}" title="Delete group">✕</button>
+      </div>
+      <div class="grp-station">📍 Station: ${sel}</div>
+      <div class="grp-chips">${chips}</div>
+      <div class="grp-meta"><b>${buckets[gi].length}</b> student${buckets[gi].length===1?'':'s'}</div>
+      <div class="grp-links">${links}</div>
+      <button class="btn btn-ghost btn-sm grp-editlinks" data-gi="${gi}" style="margin-top:8px">🔗 Edit links</button>
+    </div>`;
+  }).join('');
+
+  wireManualEditor(students);
+}
+
+function wireManualEditor(students){
+  const cont=$('#plGroups');
+  // rename
+  cont.querySelectorAll('.grp-name-in').forEach(inp=>{
+    inp.onchange=async()=>{const g=await sGet(K_GROUPS());if(!g)return;const gi=+inp.dataset.gi;if(g.groups[gi]){g.groups[gi].name=inp.value.trim()||('Group '+(gi+1));await sSet(K_GROUPS(),g);}};
+  });
+  // station
+  cont.querySelectorAll('.grp-station-sel').forEach(sel=>{
+    sel.onchange=async()=>{const g=await sGet(K_GROUPS());if(!g)return;const gi=+sel.dataset.gi;if(g.groups[gi]){g.groups[gi].stationId=sel.value;await sSet(K_GROUPS(),g);}};
+  });
+  // delete
+  cont.querySelectorAll('.grp-del').forEach(btn=>{
+    btn.onclick=async()=>{
+      const g=await sGet(K_GROUPS());if(!g)return;const gi=+btn.dataset.gi;
+      if(g.groups.length<=1){toast('Keep at least one group.');return;}
+      g.groups.splice(gi,1);
+      const na={};Object.keys(g.assign).forEach(n=>{const v=g.assign[n];if(v===gi)return;na[n]=v>gi?v-1:v;});
+      g.assign=na;await sSet(K_GROUPS(),g);renderManualPanel();
+    };
+  });
+  // edit links (reuses the station doc-row editor in the edit-station modal style)
+  cont.querySelectorAll('.grp-editlinks').forEach(btn=>{
+    btn.onclick=()=>openGroupLinks(+btn.dataset.gi);
+  });
+  // drag/drop including the tray
+  let dragName=null;
+  document.querySelectorAll('#plGroups .grp-chip, #manualTrayChips .grp-chip').forEach(chip=>{
+    chip.addEventListener('dragstart',e=>{dragName=chip.dataset.name;_dragInProgress=true;chip.classList.add('dragging');e.dataTransfer.effectAllowed='move';});
+    chip.addEventListener('dragend',()=>{chip.classList.remove('dragging');dragName=null;_dragInProgress=false;});
+    // Tap-to-assign fallback (reliable on touch / tablets where drag fails)
+    chip.addEventListener('click',()=>openAssignMenu(chip.dataset.name));
+    chip.style.cursor='pointer';
+  });
+  const boxes=[...document.querySelectorAll('#plGroups .grp-box'),$('#manualTray')];
+  boxes.forEach(box=>{
+    box.addEventListener('dragover',e=>{e.preventDefault();box.classList.add('dragover');});
+    box.addEventListener('dragleave',()=>box.classList.remove('dragover'));
+    box.addEventListener('drop',async e=>{
+      e.preventDefault();box.classList.remove('dragover');
+      if(dragName==null)return;
+      const gi=parseInt(box.dataset.gi);
+      const g=await sGet(K_GROUPS());if(!g)return;
+      if(gi<0)delete g.assign[dragName]; else g.assign[dragName]=gi;
+      await sSet(K_GROUPS(),g);_dragInProgress=false;renderManualPanel();
+    });
+  });
+}
+
+/* Tap a student → pick a group (touch-friendly alternative to dragging). */
+async function openAssignMenu(name){
+  const g=await sGet(K_GROUPS());if(!g)return;
+  const labels=g.groups.map((gr,i)=>(i+1)+'. '+(gr.name||('Group '+(i+1))));
+  const choice=prompt('Assign "'+name+'" to which group?\n\n'+labels.join('\n')+'\n\n0. Unassigned\n\nType the group number:');
+  if(choice===null)return;
+  const n=parseInt(choice);
+  if(isNaN(n)){return;}
+  if(n===0)delete g.assign[name]; else if(n>=1&&n<=g.groups.length)g.assign[name]=n-1; else {toast('No group '+n+'.');return;}
+  await sSet(K_GROUPS(),g);
+  (g.manual?renderManualPanel:renderPrePanel)();
+}
+
+/* Reuse the station link editor for a manual group's docs. */
+let _groupLinkIdx=null;
+async function openGroupLinks(gi){
+  _groupLinkIdx=gi;
+  const g=await sGet(K_GROUPS());
+  const grp=g&&g.groups[gi]; if(!grp)return;
+  $('#editStationTitle').textContent='🔗 Group Links';
+  $('#editStationSub').textContent='Attach resource links for "'+(grp.name||('Group '+(gi+1)))+'". Students placed in this group can open them.';
+  $('#editStationName').value=grp.name||('Group '+(gi+1));
+  const rows=$('#editDocRows'); rows.innerHTML='';
+  (grp.docs||[]).forEach(d=>makeDocRow(rows,d.url));
+  if(!grp.docs||!grp.docs.length)makeDocRow(rows,'');
+  $('#editStationModal').dataset.mode='group';
+  $('#editStationModal').classList.remove('hide');
+}
+
+async function renderGroups(students){
+  const g=await loadGroups(students);
+  const numGroups=g.groups.length;
+  const byName={}; students.forEach(s=>byName[s.name]=s);
+
+  // bucket students by their saved assignment; unassigned → tray (gi = -1)
+  const buckets=Array.from({length:numGroups},()=>[]);
+  const unassigned=[];
+  students.forEach(s=>{
+    const gi=g.assign[s.name];
+    if(gi!=null&&gi>=0&&gi<numGroups)buckets[gi].push(s); else unassigned.push(s);
+  });
+
+  const opts=stationOptions();
+  const cont=$('#plGroups');
+  cont.innerHTML=g.groups.map((grp,gi)=>{
+    const chips=buckets[gi].map(s=>
+      `<span class="grp-chip" draggable="true" data-name="${esc(s.name)}">${esc(s.name)}<span class="gc-score">${esc(labelMetric(s))}</span></span>`
+    ).join('')||'<span class="grp-empty-chip">drag names here</span>';
+    const sel=`<select data-gi="${gi}" class="grp-station-sel">
+        <option value="">— choose a route —</option>
+        ${opts.map(o=>`<option value="${esc(o.id)}"${grp.stationId===o.id?' selected':''}>${esc(o.label)}</option>`).join('')}
+      </select>`;
+    return `<div class="grp-box" data-gi="${gi}">
+      <div class="grp-h">
+        <div class="grp-h-edit">
+          <span class="grp-num">${gi+1}</span>
+          <input class="grp-name-in" data-gi="${gi}" value="${esc(grp.name)}" maxlength="30" placeholder="Group name">
+        </div>
+        <button class="grp-del" data-gi="${gi}" title="Delete group">✕</button>
+      </div>
+      <div class="grp-station">📍 Station: ${sel}</div>
+      <div class="grp-chips">${chips}</div>
+      <div class="grp-meta"><b>${buckets[gi].length}</b> student${buckets[gi].length===1?'':'s'}</div>
+    </div>`;
+  }).join('');
+  if(unassigned.length){
+    cont.innerHTML+=`<div class="grp-box" data-gi="-1" style="border-color:var(--accent2)">
+      <div class="grp-h"><span style="color:var(--accent2);font-weight:700">Unassigned</span><span class="grp-tag">drag into a group</span></div>
+      <div class="grp-chips">${unassigned.map(s=>`<span class="grp-chip" draggable="true" data-name="${esc(s.name)}">${esc(s.name)}<span class="gc-score">${esc(labelMetric(s))}</span></span>`).join('')}</div>
+    </div>`;
+  }
+  wireGroupEditor(students);
+  renderOutcomes(g,buckets,students);
+}
+
+/* Wire renaming, station select, delete, and drag/drop — all persist to K_GROUPS. */
+function wireGroupEditor(students){
+  const cont=$('#plGroups');
+  // rename
+  cont.querySelectorAll('.grp-name-in').forEach(inp=>{
+    inp.onchange=async()=>{const g=await sGet(K_GROUPS());if(!g)return;const gi=+inp.dataset.gi;if(g.groups[gi]){g.groups[gi].name=inp.value.trim()||('Group '+(gi+1));await sSet(K_GROUPS(),g);}};
+  });
+  // station assignment — save only, no full re-render (keeps the UI stable)
+  cont.querySelectorAll('.grp-station-sel').forEach(sel=>{
+    sel.onchange=async()=>{const g=await sGet(K_GROUPS());if(!g)return;const gi=+sel.dataset.gi;if(g.groups[gi]){g.groups[gi].stationId=sel.value;await sSet(K_GROUPS(),g);}};
+  });
+  // delete group (members fall back to unassigned)
+  cont.querySelectorAll('.grp-del').forEach(btn=>{
+    btn.onclick=async()=>{
+      const g=await sGet(K_GROUPS());if(!g)return;const gi=+btn.dataset.gi;
+      if(g.groups.length<=1){toast('Keep at least one group.');return;}
+      g.groups.splice(gi,1);
+      const na={};
+      Object.keys(g.assign).forEach(n=>{const v=g.assign[n];if(v===gi)return;na[n]=v>gi?v-1:v;});
+      g.assign=na; await sSet(K_GROUPS(),g); renderPrePanel();
+    };
+  });
+  // drag/drop members + tap-to-assign fallback
+  let dragName=null;
+  cont.querySelectorAll('.grp-chip').forEach(chip=>{
+    chip.addEventListener('dragstart',e=>{dragName=chip.dataset.name;_dragInProgress=true;chip.classList.add('dragging');e.dataTransfer.effectAllowed='move';});
+    chip.addEventListener('dragend',()=>{chip.classList.remove('dragging');dragName=null;_dragInProgress=false;});
+    chip.addEventListener('click',()=>openAssignMenu(chip.dataset.name));
+    chip.style.cursor='pointer';
+  });
+  cont.querySelectorAll('.grp-box').forEach(box=>{
+    box.addEventListener('dragover',e=>{e.preventDefault();box.classList.add('dragover');});
+    box.addEventListener('dragleave',()=>box.classList.remove('dragover'));
+    box.addEventListener('drop',async e=>{
+      e.preventDefault();box.classList.remove('dragover');
+      if(dragName==null)return;
+      const gi=parseInt(box.dataset.gi);
+      const g=await sGet(K_GROUPS());if(!g)return;
+      if(gi<0)delete g.assign[dragName]; else g.assign[dragName]=gi;
+      await sSet(K_GROUPS(),g);_dragInProgress=false; renderPrePanel();
+    });
+  });
+}
+
+/* THE MAP LINK: write each grouped student's station to their group's station. */
+async function sendGroupsToMap(students){
+  const g=await sGet(K_GROUPS());
+  if(!g){toast('No groups yet.');return;}
+  const missing=g.groups.filter(gr=>!gr.stationId);
+  if(missing.length===g.groups.length){toast('Pick a route for at least one group first.');return;}
+  const byName={}; students.forEach(s=>byName[s.name]=s);
+  // Surface each group's resource links on its target main station (station format).
+  let cfgChanged=false;
+  cfg.stationDocs=cfg.stationDocs||{};
+  g.groups.forEach(grp=>{
+    if(grp.stationId&&/^\d+$/.test(grp.stationId)&&grp.docs&&grp.docs.length){
+      cfg.stationDocs[parseInt(grp.stationId)]=grp.docs.slice(0,8);
+      cfgChanged=true;
+    }
+  });
+  if(cfgChanged)await sSet(K_CFG(),cfg);
+  let moved=0,skipped=0;
+  for(const name of Object.keys(g.assign)){
+    const gi=g.assign[name];
+    const grp=g.groups[gi];
+    const s=byName[name];
+    if(!grp||!grp.stationId||!s){skipped++;continue;}
+    // normalise station id: numeric for main stations, string for bonus
+    const sid=/^\d+$/.test(grp.stationId)?parseInt(grp.stationId):grp.stationId;
+    const rec=(await sGet(kStu(name)))||s;
+    if(rec.station!==sid){ await logMoveFor(name,rec.station,sid); }
+    rec.station=sid; rec.status='active';
+    await sSet(kStu(name),rec);
+    moved++;
+  }
+  toast('📍 Sent '+moved+' student'+(moved===1?'':'s')+' to their routes'+(skipped?' ('+skipped+' had no route)':'')+'.');
+  if(cfgChanged)refresh();
+  if(dashOpen)renderDashboard();
+}
+/* movement log for an arbitrary student (teacher-initiated placement). */
+async function logMoveFor(name,from,to){
+  const log=(await sGet(kMove(name)))||[];
+  log.push({from:from??null,to,fromLabel:labelFor(from),toLabel:labelFor(to),ts:Date.now()});
+  if(log.length>50)log.splice(0,log.length-50);
+  await sSet(kMove(name),log);
+}
+
+/* Suggested outcomes — a short pedagogical readout per group. */
+function renderOutcomes(g,buckets,students){
+  const box=$('#plOutcomes');
+  const lines=[];
+  g.groups.forEach((grp,gi)=>{
+    const mem=buckets[gi]; if(!mem.length)return;
+    const stn=grp.stationId?(stationOptions().find(o=>o.id===grp.stationId)||{}).label:null;
+    let level='';
+    if(groupMode==='pla'){
+      const avg=mem.reduce((a,s)=>a+(s._res?s._res.score/s._res.total:0),0)/mem.length*100;
+      level = avg>=70?'secure on the prerequisites — ready to extend or move faster'
+            : avg>=40?'partial prior knowledge — needs targeted review before the core task'
+            : 'significant gaps — start with re-teaching the foundations';
+    } else {
+      const avgBand=mem.reduce((a,s)=>a+(s._band!=null?s._band:0),0)/mem.length;
+      level = avgBand>=1.5?'higher CAT4/NGRT profile — give greater challenge and less scaffolding'
+            : avgBand>=0.75?'mid profile — standard task with checkpoints'
+            : 'developing profile — more scaffolding, modelling, and reading support';
+    }
+    lines.push(`<div class="pl-outcome"><span class="oc-tag">${esc(grp.name)}${stn?' → '+esc(stn):''}:</span><span>${mem.length} students, ${level}.</span></div>`);
+  });
+  box.innerHTML = lines.length
+    ? '<h4>Suggested outcomes</h4>'+lines.join('')+'<div class="grp-meta" style="margin-top:8px">Tip: assign each group a station above, then “Send groups to map” to place students automatically.</div>'
+    : '<h4>Suggested outcomes</h4><div class="pl-empty" style="padding:8px">Assign students to groups to see suggestions.</div>';
+}
+
+
+$('#closeBoardBtn').onclick=()=>$('#boardOverlay').classList.add('hide');
+
+async function showBoard(){
+  const keys=await sList('stu:'+classCode+':');
+  const helpers=[];
+  for(const k of keys){const s=await sGet(k);if(s&&s.status==='help')helpers.push(s);}
+  const grid=$('#boardGrid');
+  if(!helpers.length){
+    grid.innerHTML='<div class="board-empty">✅ No students currently need clarification.</div>';
+  } else {
+    grid.innerHTML=helpers.map(s=>{
+      // figure out if this is a bonus station
+      let stLabel;
+      if(typeof s.station==='string'&&s.station.startsWith('b')){
+        const b=bonusStations.find(x=>x.id===s.station);
+        stLabel=b?b.name:'Bonus Station';
+      } else {
+        stLabel=stationLabel(s.station,cfg.numStations);
+      }
+      return `<div class="board-card">
+        <div class="bc-name">${esc(s.name)}</div>
+        <div class="bc-station">📍 ${esc(stLabel)}</div>
+      </div>`;
+    }).join('');
+  }
+  $('#boardSub').textContent=helpers.length
+    ?`${helpers.length} student${helpers.length>1?'s':''} need${helpers.length===1?'s':''} clarification`
+    :'';
+  $('#boardOverlay').classList.remove('hide');
+}
+
+/* ─── STUDENT DASHBOARD ─── */
+let dashOpen=false;
+$('#showDashBtn').onclick=()=>{dashOpen=true;$('#dashOverlay').classList.remove('hide');renderDashboard();};
+$('#closeDashBtn').onclick=()=>{dashOpen=false;$('#dashOverlay').classList.add('hide');};
+
+function timeAgo(ts){
+  const s=Math.floor((Date.now()-ts)/1000);
+  if(s<5)return 'just now';
+  if(s<60)return s+'s ago';
+  const m=Math.floor(s/60);
+  if(m<60)return m+'m ago';
+  const h=Math.floor(m/60);
+  return h+'h ago';
+}
+
+async function renderDashboard(){
+  // refresh config/bonus so labels are current
+  const fresh=await sGet(K_CFG()); if(fresh)cfg=Object.assign(cfg,fresh);
+  const fb=await sGet(K_BONUS()); if(fb)bonusStations=fb;
+  $('#dashTitle').textContent=(cfg.title||'Class').toUpperCase()+' · DASHBOARD';
+
+  // gather students + their movement logs
+  const keys=await sList('stu:'+classCode+':');
+  const students=[];
+  for(const k of keys){const s=await sGet(k);if(s&&s.name)students.push(s);}
+  students.sort((a,b)=>a.name.localeCompare(b.name));
+
+  // status helpers
+  const statusOf=s=>(s.station==null?'idle':(s.status||'busy'));
+  const counts={busy:0,done:0,help:0,idle:0};
+  students.forEach(s=>{counts[statusOf(s)]=(counts[statusOf(s)]||0)+1;});
+
+  // ── summary stats ──
+  $('#dashStats').innerHTML=`
+    <div class="stat-card"><div class="stat-num">${students.length}</div><div class="stat-lbl">Students</div></div>
+    <div class="stat-card s-active"><div class="stat-num">${counts.busy}</div><div class="stat-lbl">Working</div></div>
+    <div class="stat-card s-done"><div class="stat-num">${counts.done}</div><div class="stat-lbl">Finished</div></div>
+    <div class="stat-card s-help"><div class="stat-num">${counts.help}</div><div class="stat-lbl">Need clarif.</div></div>
+    <div class="stat-card s-idle"><div class="stat-num">${counts.idle}</div><div class="stat-lbl">Unplaced</div></div>`;
+  $('#dashCount').textContent=students.length;
+
+  // ── per-student rows (with movement trail) ──
+  const moveLogs={};
+  for(const s of students){moveLogs[s.name]=(await sGet(kMove(s.name)))||[];}
+
+  const slist=$('#dashStudents');
+  if(!students.length){
+    slist.innerHTML='<div class="dash-empty">No students have joined yet.</div>';
+  } else {
+    slist.innerHTML=students.map(s=>{
+      const st=statusOf(s);
+      const where=s.station==null?'<i>not placed</i>':'<b>'+esc(labelFor(s.station))+'</b>';
+      const log=moveLogs[s.name]||[];
+      const trail=log.slice(-4).map(m=>esc(m.toLabel)).join(' → ');
+      const moves=log.length;
+      const tag=st==='busy'?'tag-busy':st==='done'?'tag-done':st==='help'?'tag-help':'tag-idle';
+      const tagTxt=st==='busy'?'Working':st==='done'?'Done':st==='help'?'Clarif.':'Idle';
+      const card=(s.card&&s.card!=='none')?` <span class="drow-card" title="Card requested">🃏${s.card==='group'?' grp':''}</span>`:'';
+      return `<div class="drow">
+        <span class="drow-status ds-${st}"></span>
+        <span class="drow-name">${esc(s.name)}</span>
+        <span class="drow-where">📍 ${where}${card}
+          ${trail?`<span class="drow-trail">${moves} move${moves>1?'s':''}: ${trail}</span>`:''}
+        </span>
+        <span class="drow-tag ${tag}">${tagTxt}</span>
+      </div>`;
+    }).join('');
+  }
+
+  // ── per-station occupancy ──
+  const byStation={};
+  students.forEach(s=>{if(s.station!=null)(byStation[s.station]=byStation[s.station]||[]).push(s);});
+  const rows=[];
+  // Added (bonus) stations appear FIRST, so newly-added work is most visible.
+  bonusStations.forEach(b=>rows.push({id:b.id,name:b.name,bonus:true}));
+  for(let i=1;i<=cfg.numStations;i++)rows.push({id:i,name:stationLabel(i,cfg.numStations),bonus:false});
+  $('#dashStations').innerHTML=rows.map(r=>{
+    const occ=byStation[r.id]||[];
+    const chips=occ.map(s=>{
+      const st=statusOf(s);
+      return `<span class="drow-tag ${st==='busy'?'tag-busy':st==='done'?'tag-done':st==='help'?'tag-help':'tag-idle'}">${esc(s.name)}</span>`;
+    }).join('');
+    return `<div class="dst${r.bonus?' dst-bonus':''}">
+      <div class="dst-top"><span class="dst-name">${r.bonus?'✨ ':''}${esc(r.name)}${r.bonus?' <span class="dst-newtag">ADDED</span>':''}</span><span class="dst-count">${occ.length} student${occ.length===1?'':'s'}</span></div>
+      ${occ.length?`<div class="dst-occ">${chips}</div>`:'<div class="dst-empty">empty</div>'}
+    </div>`;
+  }).join('');
+
+  // ── recent movement feed (merged + sorted) ──
+  const events=[];
+  for(const s of students){
+    (moveLogs[s.name]||[]).forEach(m=>events.push({name:s.name,...m}));
+  }
+  events.sort((a,b)=>b.ts-a.ts);
+  const feed=$('#dashFeed');
+  if(!events.length){
+    feed.innerHTML='<div class="dash-empty">No movement recorded yet.</div>';
+  } else {
+    feed.innerHTML=events.slice(0,40).map(e=>{
+      const from=e.from==null?'<i>start</i>':'<b>'+esc(e.fromLabel)+'</b>';
+      const to=e.to==null?'<i>left</i>':'<b>'+esc(e.toLabel)+'</b>';
+      return `<div class="feed-row">
+        <span class="f-name">${esc(e.name)}</span>
+        <span class="f-move">${from} → ${to}</span>
+        <span class="f-time">${timeAgo(e.ts)}</span>
+      </div>`;
+    }).join('');
+  }
+}
+
+/* ─── LAYOUT ─── Routes flow left→right as a journey (CSS handles the row).
+   Routes are tiered Ready / Steady / Go via tierFor(). No absolute
+   positioning, no stadium scene; connectors are simple → arrows. */
+
+/* ─── REFRESH ─── */
+async function refresh(){
+  // Sync config
+  const fresh=await sGet(K_CFG());
+  if(fresh){if(fresh.theme!==cfg.theme)applyTheme(fresh.theme);cfg=Object.assign(cfg,fresh);}
+  if(!me.isTeacher)applyTheme(cfg.theme);
+  $('#mapTitle').textContent=cfg.title;
+
+  // Sync bonus stations
+  const freshBonus=await sGet(K_BONUS());
+  if(freshBonus)bonusStations=freshBonus;
+
+  // Check for new invite (students only)
+  if(!me.isTeacher){
+    const inv=await sGet(K_INVITE());
+    const ib=$('#inviteBanner');
+    const invRoute=inv&&inv.bonusId?bonusStations.find(x=>x.id===inv.bonusId):null;
+    const invClosed=invRoute&&invRoute.closed;
+    if(inv&&inv.bonusId&&inv.bonusId!==lastInviteId&&!invClosed){
+      ib.classList.remove('hide');
+      ib.innerHTML=`🚀 New route added: <strong>${esc(inv.name)}</strong> — <button class="btn btn-purple btn-sm" data-bid="${esc(inv.bonusId)}">Join now</button>`;
+      const jb=ib.querySelector('button[data-bid]');
+      if(jb)jb.onclick=()=>goToInvite(jb.dataset.bid);
+    } else {
+      ib.classList.add('hide');
+    }
+  }
+
+  // Load students
+  const keys=await sList('stu:'+classCode+':');
+  const students=[];
+  for(const k of keys){const s=await sGet(k);if(s)students.push(s);}
+  const byStation={};
+  students.forEach(s=>{if(s.station)(byStation[s.station]=byStation[s.station]||[]).push(s);});
+
+  // My own record (students) — drives sequential unlock state.
+  const myRec=(!me.isTeacher)?students.find(s=>s.name===me.name)||null:null;
+  const myDone=(myRec&&Array.isArray(myRec.done))?myRec.done:[];
+  const myUnlocked=(!me.isTeacher&&cfg.sequential)?unlockedSet(myRec):null;
+
+  // Help banner (teacher)
+  const helpers=students.filter(s=>s.status==='help');
+  const hb=$('#helpBanner');
+  if(me.isTeacher&&helpers.length){
+    hb.classList.remove('hide');
+    hb.innerHTML='❓ '+helpers.map(s=>{
+      let sl; if(typeof s.station==='string'&&s.station.startsWith('b')){const b=bonusStations.find(x=>x.id===s.station);sl=b?b.name:'Bonus';}else{sl=stationLabel(s.station,cfg.numStations);}
+      return esc(s.name)+' ('+sl+')';
+    }).join(' · ')+' need clarification!';
+  } else hb.classList.add('hide');
+
+  // Waiting area — logged-in students not yet at any station.
+  const waiting=students.filter(s=>s.station==null);
+  const wa=$('#waitingArea');
+  if(waiting.length){
+    wa.classList.remove('hide');
+    $('#waSub').textContent=me.isTeacher
+      ? waiting.length+' student'+(waiting.length===1?'':'s')+' logged in, not yet placed'
+      : 'students who just arrived';
+    $('#waChips').innerHTML=waiting.map(s=>{
+      const mine=(!me.isTeacher&&s.name===me.name)?' style="border-color:var(--accent)"':'';
+      const clk=me.isTeacher?' clickable" data-n="'+encodeURIComponent(s.name):'';
+      return `<span class="wa-chip${clk}"${mine}><span class="wa-dot"></span>${esc(s.name)}</span>`;
+    }).join('');
+    if(me.isTeacher){
+      $('#waChips').querySelectorAll('.wa-chip.clickable').forEach(ch=>{
+        ch.onclick=()=>openTeacherChat(decodeURIComponent(ch.dataset.n));
+      });
+    }
+  } else {
+    wa.classList.add('hide');
+  }
+
+  // Chat banner
+  const chatB=$('#chatBanner');
+  if(me.isTeacher){
+    const waiting=[];
+    for(const s of students){const c=await getChat(s.name);const last=c.messages[c.messages.length-1];if(last&&last.from==='student')waiting.push(s.name);}
+    if(waiting.length){
+      chatB.classList.remove('hide');
+      chatB.innerHTML='💬 Messages from: '+waiting.map(n=>`<a href="#" data-n="${encodeURIComponent(n)}">${esc(n)}</a>`).join(', ');
+      chatB.querySelectorAll('a').forEach(a=>a.onclick=e=>{e.preventDefault();openTeacherChat(decodeURIComponent(a.dataset.n));});
+    } else chatB.classList.add('hide');
+  } else chatB.classList.add('hide');
+
+  // Draw floor — Ready / Steady / Go routes as a left-to-right journey.
+  const floor=$('#floor'); floor.innerHTML='';
+
+  for(let i=0;i<cfg.numStations;i++){
+    const idx=i+1;
+    const occ=byStation[idx]||[];
+    const hasHelp=me.isTeacher&&occ.some(s=>s.status==='help');
+    const hasCard=occ.some(s=>s.card&&s.card!=='none');
+    const allDone=occ.length>0&&occ.every(s=>s.status==='done');
+    const isFinal=idx===cfg.numStations;
+    // Sequential gating (students only)
+    const locked=(!me.isTeacher&&cfg.sequential&&myUnlocked&&!myUnlocked.has(idx));
+    const isNextUp=(!me.isTeacher&&cfg.sequential&&!locked&&!myDone.includes(idx)&&idx!==1&&myDone.includes(idx-1));
+    const docs=docsFor(idx);
+    const tier=tierFor(idx);
+
+    // Each route is a step: [card] → (arrow, unless last)
+    const step=document.createElement('div');
+    step.className='flow-step';
+
+    const el=document.createElement('div');
+    el.className='station flow-card tier-'+tier.key+(hasHelp?' has-help':'')+(hasCard&&!hasHelp?' has-card':'')+(isFinal?' is-final':'')+(locked?' is-locked':'')+(isNextUp?' is-unlocked-next':'');
+    // top-border colour: help/card states win, else the tier accent
+    el.style.borderTopColor=hasHelp?'var(--accent2)':hasCard?'var(--blue)':(tier.key==='ready'?'var(--blue)':tier.key==='steady'?'var(--warn)':'var(--go)');
+    const chips=occ.map(s=>{
+      const mine=(!me.isTeacher&&s.name===me.name)?' chip-me':'';
+      let st=s.status; if(!me.isTeacher&&st==='help')st='busy';
+      const cardMark=(s.card&&s.card!=='none')?' 🃏':'';
+      const clk=me.isTeacher?` chip-clickable" data-n="${encodeURIComponent(s.name)}`:'';
+      return `<span class="chip chip-${st}${mine}${clk}">${esc(s.name)}${cardMark}</span>`;
+    }).join('')||'<span style="font-size:10px;opacity:.3">empty</span>';
+    // resource links shown on card (max 2 to keep cards compact)
+    const docHtml=docs.length?`<div class="station-docs">${docs.slice(0,2).map(d=>
+      `<a class="station-doc-link" href="${esc(d.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">📎 ${esc(d.label||docLabelFromUrl(d.url))}</a>`
+    ).join('')}${docs.length>2?`<span class="station-doc-link" style="opacity:.6">+${docs.length-2} more</span>`:''}</div>`:'';
+    el.innerHTML=`${occ.length?`<span class="station-cnt">${occ.length}</span>`:''}
+      <span class="flow-num">${idx}</span>
+      ${locked?'<span class="station-lock">🔒</span>':''}
+      ${me.isTeacher?`<button class="station-edit" data-sidx="${idx}" title="Rename / edit links">✎</button>`:''}
+      <div class="station-zone">${tier.icon} ${tier.name}</div>
+      <div class="station-kicker">${stationKicker(idx,cfg.numStations)}</div>
+      <div class="station-label">${esc(stationLabel(idx,cfg.numStations))}</div>
+      ${docHtml}
+      <div class="station-occ">${chips}</div>`;
+    if(!me.isTeacher){
+      if(locked){el.onclick=()=>{
+        const need=stationLabel(idx-1,cfg.numStations);
+        toast('🔒 Finish "'+need+'" first to unlock this route.');
+      };}
+      else el.onclick=()=>openTask(idx,false,null);
+    }
+    else{
+      const eb=el.querySelector('.station-edit');
+      if(eb)eb.onclick=e=>{e.stopPropagation();editStation(idx);};
+      el.querySelectorAll('.chip-clickable').forEach(ch=>{ch.onclick=e=>{e.stopPropagation();openTeacherChat(decodeURIComponent(ch.dataset.n));};});
+    }
+    step.appendChild(el);
+
+    // connector arrow between routes (reflects sequential progress for students)
+    if(idx<cfg.numStations){
+      const arrow=document.createElement('div');
+      arrow.className='flow-arrow';
+      if(!me.isTeacher&&cfg.sequential){
+        if(myDone.includes(idx)&&myDone.includes(idx+1))arrow.className+=' fa-done';
+        else if(myDone.includes(idx))arrow.className+=' fa-open';
+      }
+      arrow.textContent='→';
+      step.appendChild(arrow);
+    }
+
+    floor.appendChild(step);
+  }
+
+  // Bonus stations
+  bonusStations.forEach((b,bi)=>{
+    const occ=byStation[b.id]||[];
+    const hasHelp=me.isTeacher&&occ.some(s=>s.status==='help');
+    const isClosed=!!b.closed;
+    const el=document.createElement('div');
+    el.className='station flow-card is-bonus'+(hasHelp?' has-help':'')+(isClosed?' is-closed':'');
+    el.style.borderTopColor='var(--purple)';
+    const chips=occ.map(s=>{
+      const mine=(!me.isTeacher&&s.name===me.name)?' chip-me':'';
+      let st=s.status; if(!me.isTeacher&&st==='help')st='busy';
+      const clk=me.isTeacher?` chip-clickable" data-n="${encodeURIComponent(s.name)}`:'';
+      return `<span class="chip chip-${st}${mine}${clk}">${esc(s.name)}</span>`;
+    }).join('')||'<span style="font-size:10px;opacity:.3">empty</span>';
+    const taskPreview=b.task?`<div class="station-task-preview">${esc(b.task)}</div>`:'';
+    const bdocs=Array.isArray(b.docs)?b.docs:[];
+    const bdocHtml=bdocs.length?`<div class="station-docs">${bdocs.slice(0,2).map(d=>
+      `<a class="station-doc-link" href="${esc(d.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">📎 ${esc(d.label||docLabelFromUrl(d.url))}</a>`
+    ).join('')}${bdocs.length>2?`<span class="station-doc-link" style="opacity:.6">+${bdocs.length-2} more</span>`:''}</div>`:'';
+    const closeBtn=me.isTeacher?`<button class="station-close" data-bid="${b.id}" title="${isClosed?'Reopen this route':'Close this route (no new students)'}">${isClosed?'🔓':'🔒'}</button>`:'';
+    const delBtn=me.isTeacher?`<button class="station-del" data-bid="${b.id}" title="Remove bonus route">✕</button>`:'';
+    const closedBadge=isClosed?'<div class="station-closed-badge">🔒 Closed</div>':'';
+    el.innerHTML=`${occ.length?`<span class="station-cnt">${occ.length}</span>`:''}
+      ${closeBtn}${delBtn}
+      <div class="station-zone">🎪 Bonus</div>
+      <div class="station-kicker">✨ BONUS ROUTE</div>
+      <div class="station-label">${esc(b.name)}</div>
+      ${closedBadge}
+      ${taskPreview}
+      ${bdocHtml}
+      <div class="station-occ">${chips}</div>`;
+    if(!me.isTeacher){el.onclick=()=>openTask(b.id,true,b);}
+    else{
+      const cb=el.querySelector('.station-close');
+      if(cb)cb.onclick=async(e)=>{
+        e.stopPropagation();
+        const tgt=bonusStations.find(x=>x.id===b.id); if(!tgt)return;
+        tgt.closed=!tgt.closed;
+        await sSet(K_BONUS(),bonusStations);
+        // If we just closed the route currently being advertised, pull the invite.
+        if(tgt.closed){const inv=await sGet(K_INVITE());if(inv&&inv.bonusId===b.id)await sDel(K_INVITE());}
+        toast(tgt.closed?('🔒 Closed "'+b.name+'" — no new students can enter.'):('🔓 Reopened "'+b.name+'".'));
+        refresh();
+      };
+      const db=el.querySelector('.station-del');
+      if(db)db.onclick=async(e)=>{e.stopPropagation();if(confirm('Remove "'+b.name+'" bonus route?')){bonusStations=bonusStations.filter(x=>x.id!==b.id);await sSet(K_BONUS(),bonusStations);refresh();}};
+      el.querySelectorAll('.chip-clickable').forEach(ch=>{ch.onclick=e=>{e.stopPropagation();openTeacherChat(decodeURIComponent(ch.dataset.n));};});
+    }
+    const bstep=document.createElement('div');
+    bstep.className='flow-step';
+    bstep.appendChild(el);
+    floor.appendChild(bstep);
+  });
+}
+
+/* ─── EDIT A STATION (teacher): rename + resource links ─── */
+let _editStationIdx=null;
+function editStation(idx){
+  _editStationIdx=idx;
+  $('#editStationModal').dataset.mode='station';
+  $('#editStationTitle').textContent='✏️ Edit Route';
+  $('#editStationSub').textContent='Route '+idx+' — rename and attach resource links students will see.';
+  $('#editStationName').value=stationLabel(idx,cfg.numStations);
+  const rows=$('#editDocRows'); rows.innerHTML='';
+  const docs=docsFor(idx);
+  if(docs.length)docs.forEach(d=>makeDocRow(rows,d.url));
+  else makeDocRow(rows,'');
+  $('#editStationModal').classList.remove('hide');
+  setTimeout(()=>$('#editStationName').focus(),50);
+}
+$('#editAddDoc').onclick=()=>makeDocRow($('#editDocRows'),'');
+$('#cancelEditStationBtn').onclick=()=>{$('#editStationModal').classList.add('hide');$('#editStationModal').dataset.mode='station';_editStationIdx=null;_groupLinkIdx=null;};
+$('#saveEditStationBtn').onclick=async()=>{
+  // Group-links mode: save into the manual group's name + docs, not cfg.
+  if($('#editStationModal').dataset.mode==='group'&&_groupLinkIdx!=null){
+    const g=await sGet(K_GROUPS());
+    if(g&&g.groups[_groupLinkIdx]){
+      const nm=$('#editStationName').value.trim().slice(0,30);
+      if(nm)g.groups[_groupLinkIdx].name=nm;
+      g.groups[_groupLinkIdx].docs=readDocRows($('#editDocRows')).slice(0,8);
+      await sSet(K_GROUPS(),g);
+    }
+    $('#editStationModal').classList.add('hide');
+    $('#editStationModal').dataset.mode='station';
+    _groupLinkIdx=null;
+    renderManualPanel();
+    return;
+  }
+  const idx=_editStationIdx; if(idx==null)return;
+  const def=defaultStationLabel(idx,cfg.numStations);
+  const name=$('#editStationName').value.trim().slice(0,40);
+  cfg.stationNames=cfg.stationNames||{};
+  if(!name||name===def)delete cfg.stationNames[idx]; else cfg.stationNames[idx]=name;
+  cfg.stationDocs=cfg.stationDocs||{};
+  const docs=readDocRows($('#editDocRows')).slice(0,8);
+  if(docs.length)cfg.stationDocs[idx]=docs; else delete cfg.stationDocs[idx];
+  await sSet(K_CFG(),cfg);
+  $('#editStationModal').classList.add('hide');
+  _editStationIdx=null;
+  refresh();
+};
+
+/* ─── GO TO INVITED STATION ─── */
+async function goToInvite(bonusId){
+  const b=bonusStations.find(x=>x.id===bonusId);
+  if(!b)return;
+  lastInviteId=bonusId;
+  $('#inviteBanner').classList.add('hide');
+  await openTask(bonusId,true,b);
+}
+
+/* ─── STUDENT TASK ─── */
+// Resolve a station id (number or bonus "b…") to a human label.
+function labelFor(station){
+  if(station===null||station===undefined)return '—';
+  if(typeof station==='string'&&station.startsWith('b')){
+    const b=bonusStations.find(x=>x.id===station);
+    return b?b.name:'Bonus Station';
+  }
+  return stationLabel(station,cfg.numStations);
+}
+// Append a movement event to the student's movement log (capped to last 50).
+async function logMove(from,to){
+  const log=(await sGet(kMove(me.name)))||[];
+  log.push({from:from??null,to,fromLabel:labelFor(from),toLabel:labelFor(to),ts:Date.now()});
+  if(log.length>50)log.splice(0,log.length-50);
+  await sSet(kMove(me.name),log);
+}
+
+async function openTask(idx,isBonus,bonusData){
+  const rec=await sGet(kStu(me.name));
+  // Closed bonus route — block new entry, but let anyone already here continue.
+  if(isBonus&&bonusData&&bonusData.closed&&(!rec||rec.station!==idx)){
+    toast('🔒 "'+bonusData.name+'" is closed — you can\'t join it now.');
+    return;
+  }
+  // Sequential gating — block opening a station that isn't unlocked yet.
+  if(!isBonus&&cfg.sequential&&!isStationUnlocked(idx,rec)){
+    const need=stationLabel(idx-1,cfg.numStations);
+    toast('🔒 Finish "'+need+'" first to unlock this station.');
+    return;
+  }
+  if(rec&&rec.station&&rec.station!==idx){
+    const fromLabel=labelFor(rec.station);
+    const toLabel=isBonus?bonusData.name:stationLabel(idx,cfg.numStations);
+    if(!confirm('Move from "'+fromLabel+'" to "'+toLabel+'"?'))return;
+  }
+  // Record a movement event whenever the student lands on a new station.
+  const prevStation=rec?rec.station:null;
+  if(prevStation!==idx){ await logMove(prevStation,idx); }
+  current.idx=idx; current.isBonus=isBonus;
+  // Dock header
+  $('#dNum').textContent=isBonus?'✨':idx;
+  $('#dName').textContent=isBonus?bonusData.name:stationLabel(idx,cfg.numStations);
+  $('#dWho').textContent=me.name;
+  // Task card
+  const taskText=isBonus&&bonusData.task?bonusData.task:null;
+  if(taskText){$('#dockTaskText').textContent=taskText;$('#dockTaskCard').classList.remove('hide');}
+  else{$('#dockTaskCard').classList.add('hide');}
+  // Resource links
+  const docs=docsFor(idx,bonusData);
+  const dd=$('#dockDocs');
+  if(docs.length){
+    $('#dockDocsList').innerHTML=docs.map(d=>
+      `<a href="${esc(d.url)}" target="_blank" rel="noopener">📄 ${esc(d.label||docLabelFromUrl(d.url))}</a>`
+    ).join('');
+    dd.classList.remove('hide');
+  } else dd.classList.add('hide');
+  const sameStation=rec&&rec.station===idx;
+  const keepCard=sameStation?(rec.card||'none'):'none';
+  const keepStatus=(sameStation&&rec.status==='done')?'done':'busy';
+  await save(idx,keepStatus,keepCard);
+  paintBanner(keepStatus,keepCard);
+  document.body.classList.add('docked');
+  document.body.classList.remove('station-min');
+  $('#minBtn').textContent='— Minimise';
+  $('#taskDock').classList.remove('hide');
+  loadChat(); refresh();
+}
+
+function paintBanner(status,card){
+  const b=$('#dBanner');
+  let msg=status==='help'?'❓ Teacher notified — your question is queued.'
+        :status==='done'?'✅ Finished — pick your next station!'
+        :'📍 Shown as working here.';
+  if(card&&card!=='none')msg='🃏 Card requested. '+msg;
+  b.className='dock-banner '+(card&&card!=='none'?'card':status);
+  b.textContent=msg;
+}
+
+async function save(station,status,card){
+  // Preserve the student's completed-station list (drives sequential unlocks).
+  const prev=await sGet(kStu(me.name));
+  const done=(prev&&Array.isArray(prev.done))?prev.done.slice():[];
+  await sSet(kStu(me.name),{name:me.name,station,status,card:card||'none',done,ts:Date.now()});
+}
+async function currentRec(){return await sGet(kStu(me.name))||{station:current.idx,status:'busy',card:'none',done:[]};}
+
+// Mark a numbered station as completed so the next one unlocks.
+async function markDone(station){
+  const prev=await sGet(kStu(me.name))||{name:me.name};
+  const done=Array.isArray(prev.done)?prev.done.slice():[];
+  if(typeof station==='number'&&!done.includes(station))done.push(station);
+  prev.name=me.name; prev.station=station; prev.status='done'; prev.card=prev.card||'none';
+  prev.done=done; prev.ts=Date.now();
+  await sSet(kStu(me.name),prev);
+}
+
+$('#aWork').onclick   =async()=>{const r=await currentRec();await save(current.idx,'busy',r.card);paintBanner('busy',r.card);refresh();};
+$('#aHelp').onclick   =async()=>{const r=await currentRec();await save(current.idx,'help',r.card);paintBanner('help',r.card);refresh();};
+$('#aDone').onclick   =async()=>{
+  const r=await currentRec();
+  await markDone(current.idx);
+  paintBanner('done',r.card);
+  if(cfg.sequential&&typeof current.idx==='number'&&current.idx<cfg.numStations){
+    toast('✅ Finished! "'+stationLabel(current.idx+1,cfg.numStations)+'" is now unlocked.');
+  }
+  refresh();
+};
+$('#aNext').onclick   =()=>{closeDock();refresh();};
+$('#aLeave').onclick  =async()=>{
+  const rec=await sGet(kStu(me.name));
+  if(rec&&rec.station===current.idx){
+    await logMove(rec.station,null);
+    const done=(rec&&Array.isArray(rec.done))?rec.done:[];
+    await sSet(kStu(me.name),{name:me.name,station:null,status:'idle',card:'none',done,ts:Date.now()});
+  }
+  closeDock();refresh();
+};
+function closeDock(){$('#taskDock').classList.add('hide');$('#dockDocs').classList.add('hide');document.body.classList.remove('docked','station-min');}
+$('#minBtn').onclick=()=>{const on=document.body.classList.toggle('station-min');$('#minBtn').textContent=on?'▣ Expand':'— Minimise';};
+
+/* ─── CHAT ─── */
+async function getChat(name){return(await sGet(kChat(name)))||{messages:[]};}
+function renderChatLog(el,messages,isStudent){
+  if(!messages.length){el.innerHTML='<div class="chat-empty">No messages yet 👋</div>';return;}
+  el.innerHTML=messages.map(m=>{
+    const fromMe=isStudent?m.from==='student':m.from==='teacher';
+    const who=m.from==='teacher'?'Teacher':esc(m.fromName||'Student');
+    return `<div class="msg ${fromMe?'me':'them'}"><span class="mfrom">${who}</span>${esc(m.text)}</div>`;
+  }).join('');
+  el.scrollTop=el.scrollHeight;
+}
+async function loadChat(){const c=await getChat(me.name);renderChatLog($('#chatLog'),c.messages,true);}
+$('#chatSend').onclick=studentSend;
+$('#chatText').onkeydown=e=>{if(e.key==='Enter')studentSend();};
+async function studentSend(){
+  const t=$('#chatText').value.trim();if(!t)return;$('#chatText').value='';
+  const c=await getChat(me.name);c.messages.push({from:'student',fromName:me.name,text:t,ts:Date.now()});
+  await sSet(kChat(me.name),c);renderChatLog($('#chatLog'),c.messages,true);
+}
+async function openTeacherChat(name){
+  chatTarget=name;lastChatSig='';$('#tChatName').textContent=name;
+  $('#teacherChat').classList.remove('hide');
+  const c=await getChat(name);renderChatLog($('#tChatLog'),c.messages,false);$('#tChatText').focus();
+}
+$('#tChatClose').onclick=()=>{$('#teacherChat').classList.add('hide');chatTarget=null;};
+$('#tChatSend').onclick=teacherSend;
+$('#tChatText').onkeydown=e=>{if(e.key==='Enter')teacherSend();};
+async function teacherSend(){
+  if(!chatTarget)return;const t=$('#tChatText').value.trim();if(!t)return;$('#tChatText').value='';
+  const c=await getChat(chatTarget);c.messages.push({from:'teacher',text:t,ts:Date.now()});
+  await sSet(kChat(chatTarget),c);renderChatLog($('#tChatLog'),c.messages,false);
+}
+
+/* ─── POLLING ─── */
+function startPoll(){stopPoll();poll=setInterval(async()=>{await refresh();await pollChat();if(dashOpen)await renderDashboard();if(preOpen)await refreshPanelRoster();},2500);}
+function stopPoll(){if(poll){clearInterval(poll);poll=null;}}
+async function pollChat(){
+  if(!me.isTeacher&&document.body.classList.contains('docked')){
+    const c=await getChat(me.name);const sig=c.messages.map(m=>m.ts).join(',');
+    if(sig!==lastChatSig){lastChatSig=sig;renderChatLog($('#chatLog'),c.messages,true);}
+  }
+  if(me.isTeacher&&chatTarget&&!$('#teacherChat').classList.contains('hide')){
+    const c=await getChat(chatTarget);const sig=c.messages.map(m=>m.ts).join(',');
+    if(sig!==lastChatSig){lastChatSig=sig;renderChatLog($('#tChatLog'),c.messages,false);}
+  }
+}
+
+/* ─── INIT ─── */
+show('view-login');
+
+// Surface Firebase config problems clearly on the login screen.
+function cmCheckBackend(){
+  const err=$('#loginErr');
+  if(!fbReady()){
+    const msg=fbError()||'Connecting…';
+    if(/not filled in/i.test(msg)){
+      err.textContent='⚙️ Setup needed: paste your Firebase config into this file (see the comment at the top of the file).';
+    } else if(msg!=='Connecting…'){
+      err.textContent='⚠️ Can\u2019t reach the database: '+msg;
+    }
+  } else {
+    // clear any stale "connecting" note once ready
+    if(err.textContent.startsWith('⚙️')||err.textContent.startsWith('⚠️'))err.textContent='';
+  }
+}
+// Re-check once the Firebase module finishes loading, and shortly after.
+window.addEventListener('cm-db-ready',cmCheckBackend);
+setTimeout(cmCheckBackend,300);
+setTimeout(cmCheckBackend,1500);
+
+</script>
+</body>
+</html>
